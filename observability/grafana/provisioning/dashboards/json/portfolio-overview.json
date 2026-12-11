@@ -145,7 +145,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "editorMode": "code",
-          "expr": "container_cpu_utilization_percent{container_name=~\"portfolio-.*\"} or container_cpu_utilization{container_name=~\"portfolio-.*\"} or container_cpu_percent{container_name=~\"portfolio-.*\"}",
+          "expr": "container_cpu_utilization_ratio{container_name=~\"portfolio-.*\"}",
           "legendFormat": "{{container_name}}",
           "range": true,
           "refId": "A"
