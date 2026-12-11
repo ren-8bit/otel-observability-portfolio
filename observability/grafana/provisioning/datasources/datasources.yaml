@@ -34,4 +34,9 @@ datasources:
     editable: false
     jsonData:
       streamingEnabled:
-        search: true
+        search: false
+        metrics: false
+      nodeGraph:
+        enabled: true
+      serviceMap:
+        datasourceUid: prometheus

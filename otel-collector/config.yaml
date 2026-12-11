@@ -55,6 +55,15 @@ processors:
     send_batch_size: 512
     timeout: 5s
 
+  transform/service_graph:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - set(attributes["peer.service"], "portfolio-frontend") where attributes["upstream_cluster"] == "frontend_service"
+          - set(attributes["peer.service"], "portfolio-backend") where attributes["upstream_cluster"] == "backend_service"
+          - set(attributes["peer.service"], "portfolio-db") where attributes["db.system"] == "postgresql"
+
 exporters:
   otlp/tempo:
     endpoint: tempo:4317
@@ -73,7 +82,7 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, batch]
+      processors: [memory_limiter, transform/service_graph, batch]
       exporters: [otlp/tempo]
     metrics:
       receivers: [docker_stats, otlp]

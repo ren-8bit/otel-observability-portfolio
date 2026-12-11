@@ -47,6 +47,30 @@
     },
     {
       "datasource": { "type": "tempo", "uid": "tempo" },
+      "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係（リクエストレート・応答時間・エラー率）を表示します。",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": { "h": 11, "w": 24, "x": 10, "y": 3 },
+      "id": 6,
+      "options": {
+        "edges": {},
+        "nodes": {}
+      },
+      "targets": [
+        {
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "queryType": "serviceMap",
+          "refId": "A",
+          "serviceMapQuery": ""
+        }
+      ],
+      "title": "サービスグラフ（Envoy → FE / BE → DB）",
+      "type": "nodeGraph"
+    },
+    {
+      "datasource": { "type": "tempo", "uid": "tempo" },
       "fieldConfig": {
         "defaults": {},
         "overrides": [
@@ -82,7 +106,7 @@
           }
         ]
       },
-      "gridPos": { "h": 11, "w": 10, "x": 0, "y": 3 },
+      "gridPos": { "h": 11, "w": 10, "x": 0, "y": 14 },
       "id": 2,
       "options": {
         "cellHeight": "sm",
@@ -93,7 +117,7 @@
         {
           "datasource": { "type": "tempo", "uid": "tempo" },
           "limit": 20,
-          "query": "{ resource.service.name =~ \"portfolio-.*\" }",
+          "query": "{}",
           "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
@@ -105,7 +129,7 @@
     {
       "datasource": { "type": "tempo", "uid": "tempo" },
       "description": "上部の Trace ID 変数、または左表のクリックで選択されたトレースのスパン波形を表示します。",
-      "gridPos": { "h": 11, "w": 14, "x": 10, "y": 3 },
+      "gridPos": { "h": 11, "w": 14, "x": 10, "y": 14 },
       "id": 3,
       "options": {},
       "targets": [
@@ -136,7 +160,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 25 },
       "id": 4,
       "options": {
         "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
@@ -171,7 +195,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 25 },
       "id": 5,
       "options": {
         "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
@@ -192,7 +216,7 @@
     },
     {
       "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 22 },
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 33 },
       "id": 6,
       "options": {
         "dedupStrategy": "none",
