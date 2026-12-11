@@ -1,0 +1,192 @@
+x-monitored-logging: &monitored-logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "2"
+    tag: "{{.Name}}"
+
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.31-latest
+    container_name: portfolio-envoy
+    restart: unless-stopped
+    mem_limit: 96m
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    networks:
+      - ssl_proxy_net
+      - otel_internal_net
+    logging: *monitored-logging
+
+  frontend:
+    build:
+      context: ./app/frontend/
+    container_name: portfolio-frontend
+    restart: unless-stopped
+    mem_limit: 32m
+    networks:
+      - otel_internal_net
+    logging: *monitored-logging
+
+  backend:
+    build:
+      context: ./app/backend
+    container_name: portfolio-backend
+    restart: unless-stopped
+    mem_limit: 64m
+    environment:
+      GOMEMLIMIT: "48MiB"
+      DATABASE_URL: "postgres://portfolio:portfolio_local_pw@db:5432/portfolio?sslmode=disable"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
+      OTEL_SERVICE_NAME: "portfolio-backend"
+    networks:
+      - otel_internal_net
+    logging: *monitored-logging
+    depends_on:
+      db:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    container_name: portfolio-db
+    restart: unless-stopped
+    mem_limit: 112m
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio_local_pw
+      POSTGRES_DB: portfolio
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=24MB"
+      - "-c"
+      - "work_mem=2MB"
+      - "-c"
+      - "max_connections=20"
+      - "-c"
+      - "logging_collector=off"
+      - "-c"
+      - "log_destination=stderr"
+      - "-c"
+      - "log_statement=all"
+      - "-c"
+      - "log_connections=on"
+      - "-c"
+      - "log_line_prefix=%m [%p] %u@%d host=%h "
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./app/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - otel_internal_net
+    logging: *monitored-logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: portfolio-otel-collector
+    restart: unless-stopped
+    user: "0:0"
+    mem_limit: 160m
+    environment:
+      GOMEMLIMIT: "128MiB"
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    networks:
+      - otel_internal_net
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: portfolio-prometheus
+    restart: unless-stopped
+    mem_limit: 224m
+    environment:
+      GOMEMLIMIT: "170MiB"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=3d"
+      - "--storage.tsdb.retention.size=512MB"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    networks:
+      - otel_internal_net
+
+  loki:
+    image: grafana/loki:3.2.0
+    container_name: portfolio-loki
+    restart: unless-stopped
+    mem_limit: 176m
+    environment:
+      GOMEMLIMIT: "135MiB"
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ./observability/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    networks:
+      - otel_internal_net
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: portfolio-tempo
+    restart: unless-stopped
+    mem_limit: 160m
+    environment:
+      GOMEMLIMIT: "120MiB"
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo-config.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    networks:
+      - otel_internal_net
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    container_name: portfolio-grafana
+    restart: unless-stopped
+    mem_limit: 224m
+    environment:
+      GOMEMLIMIT: "175MiB"
+      # /monitor/ サブパス配信設定
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/monitor/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      # パスなし閲覧専用・設定変更および任意クエリ実行の完全禁止
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_USERS_VIEWERS_CAN_EDIT: "false"
+      GF_EXPLORE_ENABLED: "false"
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_ALERTING_ENABLED: "false"
+      GF_LIVE_MAX_CONNECTIONS: "0"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/etc/grafana/provisioning/dashboards/json/portfolio-overview.json"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    networks:
+      - otel_internal_net
+
+networks:
+  ssl_proxy_net:
+    external: true
+  otel_internal_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  prom_data:
+  loki_data:
+  tempo_data:
+  grafana_data:

@@ -1,0 +1,272 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "← ポートフォリオ Top画面へ戻る",
+      "tooltip": "メインのポートフォリオ画面へ戻ります",
+      "type": "link",
+      "url": "/"
+    },
+    {
+      "asDropdown": false,
+      "icon": "bolt",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "ジッター遅延テスト画面へ",
+      "tooltip": "遅延トレースを発行する画面へ移動します",
+      "type": "link",
+      "url": "/jitter-test"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "code": { "language": "plaintext", "showLineNumbers": false, "showMiniMap": false },
+        "content": "### OpenTelemetry 稼働可視化ダッシュボード（閲覧専用モード）\n- **分散トレース確認:** 左下の「直近の分散トレース一覧」で `Trace ID` をクリック（またはジッター検証画面から遷移）すると、右隣に **Envoy → Go Backend → PostgreSQL** の処理時間内訳が表示されます。\n- **プライバシー保護・省リソース監視:** 下段の稼働ログは OpenTelemetry Collector で **IPアドレスを `[MASKED_IP]` に自動置換** しており、コンテナ負荷は cAdvisor を使わず `docker_stats` レシーバで軽量収集しています。",
+        "mode": "markdown"
+      },
+      "title": "",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Trace ID" },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": false,
+                    "title": "このトレース波形を右パネルで表示",
+                    "url": "/monitor/d/otel-portfolio/portfolio-overview?var-trace_id=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "traceID" },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": false,
+                    "title": "このトレース波形を右パネルで表示",
+                    "url": "/monitor/d/otel-portfolio/portfolio-overview?var-trace_id=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 11, "w": 10, "x": 0, "y": 3 },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "limit": 20,
+          "query": "{ resource.service.name =~ \"portfolio-.*\" }",
+          "queryType": "traceql",
+          "refId": "A",
+          "tableType": "traces"
+        }
+      ],
+      "title": "直近の分散トレース一覧（Trace IDクリックで波形表示）",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "description": "上部の Trace ID 変数、または左表のクリックで選択されたトレースのスパン波形を表示します。",
+      "gridPos": { "h": 11, "w": 14, "x": 10, "y": 3 },
+      "id": 3,
+      "options": {},
+      "targets": [
+        {
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "query": "${trace_id}",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "分散トレース波形（Envoy → Go Backend → PostgreSQL） [Trace ID: $trace_id]",
+      "type": "traces"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "id": 4,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "container_cpu_utilization_percent{container_name=~\"portfolio-.*\"} or container_cpu_utilization{container_name=~\"portfolio-.*\"} or container_cpu_percent{container_name=~\"portfolio-.*\"}",
+          "legendFormat": "{{container_name}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "コンテナ別 CPU使用率",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "id": 5,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "container_memory_usage_total_bytes{container_name=~\"portfolio-.*\"} or container_memory_usage_total{container_name=~\"portfolio-.*\"}",
+          "legendFormat": "{{container_name}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "コンテナ別 メモリ使用量",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 22 },
+      "id": 6,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "loki" },
+          "editorMode": "code",
+          "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "全4層 稼働ログ（Envoy / Frontend / Backend / PostgreSQL — IPアドレス等のセンシティブ情報はマスク済み）",
+      "type": "logs"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["opentelemetry", "portfolio"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "description": "検証画面から自動連携、またはトレース一覧クリックでセットされます",
+        "hide": 0,
+        "label": "Trace ID",
+        "name": "trace_id",
+        "options": [{ "selected": true, "text": "", "value": "" }],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      },
+      {
+        "allValue": "portfolio-.*",
+        "current": { "selected": true, "text": ["All"], "value": ["$__all"] },
+        "hide": 0,
+        "includeAll": true,
+        "label": "ログ対象コンテナ",
+        "multi": true,
+        "name": "service",
+        "options": [
+          { "selected": true, "text": "All", "value": "$__all" },
+          { "selected": false, "text": "portfolio-envoy", "value": "portfolio-envoy" },
+          { "selected": false, "text": "portfolio-frontend", "value": "portfolio-frontend" },
+          { "selected": false, "text": "portfolio-backend", "value": "portfolio-backend" },
+          { "selected": false, "text": "portfolio-db", "value": "portfolio-db" }
+        ],
+        "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "hide": 0,
+        "label": "ログ検索（例: IP）",
+        "name": "log_keyword",
+        "options": [{ "selected": true, "text": "", "value": "" }],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-30m", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Portfolio Observability Overview",
+  "uid": "otel-portfolio",
+  "version": 1
+}

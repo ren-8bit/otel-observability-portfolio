@@ -1,0 +1,168 @@
+static_resources:
+  listeners:
+    - name: listener_http
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8080
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: ingress_http
+                use_remote_address: true
+                xff_num_trusted_hops: 1
+                generate_request_id: true
+                tracing:
+                  provider:
+                    name: envoy.tracers.opentelemetry
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.config.trace.v3.OpenTelemetryConfig
+                      grpc_service:
+                        envoy_grpc:
+                          cluster_name: otel_collector_grpc
+                      service_name: portfolio-envoy
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+                      log_format:
+                        json_format:
+                          timestamp: "%START_TIME%"
+                          method: "%REQ(:METHOD)%"
+                          path: "%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%"
+                          status: "%RESPONSE_CODE%"
+                          duration_ms: "%DURATION%"
+                          client_ip: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                          xff: "%REQ(X-FORWARDED-FOR)%"
+                          user_agent: "%REQ(USER-AGENT)%"
+                route_config:
+                  name: local_route
+                  virtual_hosts:
+                    - name: portfolio_vhost
+                      domains: ["*"]
+                      routes:
+                        # Grafanaの設定確認・管理画面・ログインAPIを完全遮断
+                        - match:
+                            safe_regex:
+                              regex: "^/monitor/(admin|connections|org|profile|alerting|login|explore).*"
+                          direct_response:
+                            status: 403
+                            body:
+                              inline_string: "Forbidden: The access is not allowed."
+                        - match:
+                            safe_regex:
+                              regex: "^/monitor/(api/admin|api/org|api/datasources/).*"
+                          direct_response:
+                            status: 403
+                            body:
+                              inline_string: "Forbidden: The access is not allowed."
+                        # 設定JSONの閲覧は次のルールで遮断）
+                        #- match:
+                        #    safe_regex:
+                        #      regex: "^/monitor/api/datasources/(proxy/|uid/[^/]+/resources/).*"
+                        #  route:
+                        #    cluster: grafana_service
+                        # Grafanaへの更新系HTTPメソッド [PUT/DELETE/PATCH] を遮断
+                        - match:
+                            prefix: "/monitor/"
+                            headers:
+                              - name: ":method"
+                                safe_regex_match:
+                                  regex: "^(PUT|DELETE|PATCH)$"
+                          direct_response:
+                            status: 403
+                            body:
+                              inline_string: "Forbidden: The access is not allowed."
+                        # /monitor アクセスを /monitor/ へ正規化
+                        - match:
+                            path: "/monitor"
+                          redirect:
+                            path_redirect: "/monitor/"
+                        # /monitor/: Grafana可視化画面へのルーティング
+                        - match:
+                            prefix: "/monitor/"
+                          route:
+                            cluster: grafana_service
+                        # /api/: FEのSPAからのヘッダ付き通信のみ許可し、外部直アクセスは遮断を想定
+                        - match:
+                            prefix: "/api/"
+                            headers:
+                              - name: "x-portfolio-client"
+                                exact_match: "fe-spa"
+                          route:
+                            cluster: backend_service
+                        - match:
+                            prefix: "/api/"
+                          direct_response:
+                            status: 403
+                            body:
+                              inline_string: "Forbidden: The access is not allowed."
+                        # デフォルトルートはすべてFEへルーティング
+                        - match:
+                            prefix: "/"
+                          route:
+                            cluster: frontend_service
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: frontend_service
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: frontend_service
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: frontend
+                      port_value: 80
+
+    - name: backend_service
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: backend_service
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: backend
+                      port_value: 8080
+
+    - name: grafana_service
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: grafana_service
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: grafana
+                      port_value: 3000
+
+    - name: otel_collector_grpc
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: otel_collector_grpc
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: otel-collector
+                      port_value: 4317
