@@ -54,7 +54,7 @@ services:
     mem_limit: 64m
     environment:
       GOMEMLIMIT: "48MiB"
-      DATABASE_URL: "postgres://portfolio:portfolio_local_pw@db:5432/portfolio?sslmode=disable"
+      DATABASE_URL: "postgres://${DEFAULT_DATABASE_USER:-portfolio}:${DEFAULT_DATABASE_PASSWORD:-portfolio_local_pw}@db:5432/${DEFAULT_DATABASE:-portfolio}?sslmode=disable"
       OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
       OTEL_SERVICE_NAME: "portfolio-backend"
     networks:
@@ -72,9 +72,9 @@ services:
     restart: unless-stopped
     mem_limit: 112m
     environment:
-      POSTGRES_USER: portfolio
-      POSTGRES_PASSWORD: "${DB_PASSWORD:-portfolio_local_pw}"
-      POSTGRES_DB: portfolio
+      POSTGRES_USER: "${DEFAULT_DATABASE_USER:-portfolio}"
+      POSTGRES_PASSWORD: "${DEFAULT_DATABASE_PASSWORD:-portfolio_local_pw}"
+      POSTGRES_DB: "${DEFAULT_DATABASE:-portfolio}"
     command:
       - "postgres"
       - "-c"
