@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+
+defaults:
+  - template: "new_issue.yml"
+    name: "1. 新規課題の作成"
