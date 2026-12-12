@@ -1,0 +1,482 @@
+{
+    "annotations": {
+        "list": []
+    },
+    "editable": false,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "links": [
+        {
+            "asDropdown": false,
+            "icon": "apps",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "0. TOP",
+            "type": "link",
+            "url": "/monitor/d/otel-portfolio/portfolio-overview"
+        },
+        {
+            "asDropdown": false,
+            "icon": "dashboard",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "1. SLO",
+            "type": "link",
+            "url": "/monitor/d/otel-slo/sli-slo-dashboard"
+        },
+        {
+            "asDropdown": false,
+            "icon": "compass",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "2. 分散トレース",
+            "type": "link",
+            "url": "/monitor/d/otel-traces/distributed-traces"
+        },
+        {
+            "asDropdown": false,
+            "icon": "bolt",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "3. リソース",
+            "type": "link",
+            "url": "/monitor/d/otel-resources/container-resource-monitor"
+        }
+    ],
+    "panels": [
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "drawStyle": "line",
+                        "fillOpacity": 12,
+                        "lineWidth": 2,
+                        "showPoints": "never",
+                        "thresholdsStyle": {
+                            "mode": "line"
+                        }
+                    },
+                    "min": 0,
+                    "max": 100,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "red",
+                                "value": 70
+                            }
+                        ]
+                    },
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            },
+            "id": 4,
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "container_cpu_utilization_ratio{container_name=~\"portfolio-.*\"}",
+                    "legendFormat": "{{container_name}}",
+                    "range": true,
+                    "refId": "A"
+                }
+            ],
+            "title": "コンテナ別 CPU使用率",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "drawStyle": "line",
+                        "fillOpacity": 12,
+                        "lineWidth": 2,
+                        "showPoints": "never"
+                    },
+                    "min": 0,
+                    "unit": "bytes"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 8
+            },
+            "id": 5,
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "container_memory_usage_total_bytes{container_name=~\"portfolio-.*\"} or container_memory_usage_total{container_name=~\"portfolio-.*\"}",
+                    "legendFormat": "{{container_name}}",
+                    "range": true,
+                    "refId": "A"
+                }
+            ],
+            "title": "コンテナ別 メモリ使用量",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "コンテナ別のブロックデバイス読み書きスループットです。Y軸の上側（＋）が読込（Read）、下側（－）が書込（Write）を表します。",
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "drawStyle": "line",
+                        "fillOpacity": 15,
+                        "lineWidth": 2,
+                        "showPoints": "never"
+                    },
+                    "unit": "Bps"
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byFrameRefID",
+                            "options": "B"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.transform",
+                                "value": "negative-Y"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 16
+            },
+            "id": 17,
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "sum by (container_name) (rate({__name__=~\"container_blockio_io_service_bytes_recursive(_bytes)?(_total)?\",container_name=~\"portfolio-.*\",operation=~\"[rR]ead\"}[1m]))",
+                    "legendFormat": "{{container_name}} (Read 読込)",
+                    "range": true,
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "sum by (container_name) (rate({__name__=~\"container_blockio_io_service_bytes_recursive(_bytes)?(_total)?\",container_name=~\"portfolio-.*\",operation=~\"[wW]rite\"}[1m]))",
+                    "legendFormat": "{{container_name}} (Write 書込)",
+                    "range": true,
+                    "refId": "B"
+                }
+            ],
+            "title": "コンテナ別 Disk I/O（＋: 読込 Read / －: 書込 Write）",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "コンテナ別のネットワークスループットです。Y軸の上側（＋）が受信（RX）、下側（－）が送信（TX）を表します。",
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "drawStyle": "line",
+                        "fillOpacity": 15,
+                        "lineWidth": 2,
+                        "showPoints": "never"
+                    },
+                    "unit": "Bps"
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byFrameRefID",
+                            "options": "B"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.transform",
+                                "value": "negative-Y"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 24
+            },
+            "id": 16,
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "sum by (container_name) (rate({__name__=~\"container_network_io_usage_rx_bytes(_total)?\",container_name=~\"portfolio-.*\"}[1m]))",
+                    "legendFormat": "{{container_name}} (RX 受信)",
+                    "range": true,
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "sum by (container_name) (rate({__name__=~\"container_network_io_usage_tx_bytes(_total)?\",container_name=~\"portfolio-.*\"}[1m]))",
+                    "legendFormat": "{{container_name}} (TX 送信)",
+                    "range": true,
+                    "refId": "B"
+                }
+            ],
+            "title": "コンテナ別 Network I/O（＋: 受信 RX / －: 送信 TX）",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "loki",
+                "uid": "loki"
+            },
+            "gridPos": {
+                "h": 11,
+                "w": 24,
+                "x": 0,
+                "y": 32
+            },
+            "id": 6,
+            "options": {
+                "dedupStrategy": "none",
+                "enableLogDetails": true,
+                "prettifyLogMessage": false,
+                "showCommonLabels": false,
+                "showLabels": true,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "wrapLogMessage": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "loki",
+                        "uid": "loki"
+                    },
+                    "editorMode": "code",
+                    "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
+                    "queryType": "range",
+                    "refId": "A"
+                }
+            ],
+            "title": "全4層 稼働ログ（Envoy / Frontend / Backend / PostgreSQL — IPアドレス等のセンシティブ情報はマスク済み）",
+            "type": "logs"
+        }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 39,
+    "tags": [
+        "opentelemetry",
+        "portfolio",
+        "resources"
+    ],
+    "templating": {
+        "list": [
+            {
+                "allValue": "portfolio-.*",
+                "current": {
+                    "selected": true,
+                    "text": [
+                        "All"
+                    ],
+                    "value": [
+                        "$__all"
+                    ]
+                },
+                "hide": 0,
+                "includeAll": true,
+                "label": "ログ対象コンテナ",
+                "multi": true,
+                "name": "service",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-envoy",
+                        "value": "portfolio-envoy"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-frontend",
+                        "value": "portfolio-frontend"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-backend",
+                        "value": "portfolio-backend"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-db",
+                        "value": "portfolio-db"
+                    }
+                ],
+                "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db",
+                "skipUrlSync": false,
+                "type": "custom"
+            },
+            {
+                "current": {
+                    "selected": false,
+                    "text": "",
+                    "value": ""
+                },
+                "hide": 0,
+                "label": "ログ検索",
+                "name": "log_keyword",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": "",
+                        "value": ""
+                    }
+                ],
+                "query": "",
+                "skipUrlSync": false,
+                "type": "textbox"
+            }
+        ]
+    },
+    "time": {
+        "from": "now-30m",
+        "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "3. Container Resource Monitor",
+    "uid": "otel-resources",
+    "version": 1
+}

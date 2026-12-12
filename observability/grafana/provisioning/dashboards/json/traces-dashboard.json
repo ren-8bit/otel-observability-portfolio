@@ -1,0 +1,345 @@
+{
+    "annotations": {
+        "list": []
+    },
+    "editable": false,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "links": [
+        {
+            "asDropdown": false,
+            "icon": "apps",
+            "includeVars": true,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "0. TOP",
+            "type": "link",
+            "url": "/monitor/d/otel-portfolio/portfolio-overview"
+        },
+        {
+            "asDropdown": false,
+            "icon": "dashboard",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "1. SLO",
+            "type": "link",
+            "url": "/monitor/d/otel-slo/sli-slo-dashboard"
+        },
+        {
+            "asDropdown": false,
+            "icon": "compass",
+            "includeVars": true,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "2. 分散トレース",
+            "type": "link",
+            "url": "/monitor/d/otel-traces/distributed-traces"
+        },
+        {
+            "asDropdown": false,
+            "icon": "bolt",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "3. リソース",
+            "type": "link",
+            "url": "/monitor/d/otel-resources/container-resource-monitor"
+        }
+    ],
+    "panels": [
+        {
+            "datasource": {
+                "type": "tempo",
+                "uid": "tempo"
+            },
+            "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係マップです。",
+            "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 10,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            },
+            "id": 1,
+            "options": {
+                "edges": {},
+                "nodes": {}
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "tempo",
+                        "uid": "tempo"
+                    },
+                    "queryType": "serviceMap",
+                    "refId": "A",
+                    "serviceMapQuery": ""
+                }
+            ],
+            "title": "サービスグラフ（Envoy → FE / BE → DB）",
+            "type": "nodeGraph"
+        },
+        {
+            "datasource": {
+                "type": "tempo",
+                "uid": "tempo"
+            },
+            "fieldConfig": {
+                "defaults": {},
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Trace ID"
+                        },
+                        "properties": [
+                            {
+                                "id": "links",
+                                "value": [
+                                    {
+                                        "targetBlank": false,
+                                        "title": "このトレース波形を表示",
+                                        "url": "/monitor/d/otel-traces/distributed-traces?var-trace_id=${__value.raw}"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "traceID"
+                        },
+                        "properties": [
+                            {
+                                "id": "links",
+                                "value": [
+                                    {
+                                        "targetBlank": false,
+                                        "title": "このトレース波形を表示",
+                                        "url": "/monitor/d/otel-traces/distributed-traces?var-trace_id=${__value.raw}"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "gridPos": {
+                "h": 10,
+                "w": 12,
+                "x": 0,
+                "y": 10
+            },
+            "id": 2,
+            "options": {
+                "cellHeight": "sm",
+                "footer": {
+                    "countRows": false,
+                    "fields": "",
+                    "reducer": [
+                        "sum"
+                    ],
+                    "show": false
+                },
+                "showHeader": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "tempo",
+                        "uid": "tempo"
+                    },
+                    "limit": 20,
+                    "query": "{}",
+                    "queryType": "traceql",
+                    "refId": "A",
+                    "tableType": "traces"
+                }
+            ],
+            "title": "直近の分散トレース一覧（Trace IDクリックで波形表示）",
+            "type": "table"
+        },
+        {
+            "datasource": {
+                "type": "tempo",
+                "uid": "tempo"
+            },
+            "description": "選択された Trace ID のウォーターフォール波形を表示します。",
+            "gridPos": {
+                "h": 10,
+                "w": 12,
+                "x": 12,
+                "y": 10
+            },
+            "id": 3,
+            "options": {},
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "tempo",
+                        "uid": "tempo"
+                    },
+                    "query": "${trace_id}",
+                    "queryType": "traceql",
+                    "refId": "A"
+                }
+            ],
+            "title": "分散トレース波形 [Trace ID: $trace_id]",
+            "type": "traces"
+        },
+        {
+            "datasource": {
+                "type": "loki",
+                "uid": "loki"
+            },
+            "gridPos": {
+                "h": 10,
+                "w": 24,
+                "x": 0,
+                "y": 20
+            },
+            "id": 4,
+            "options": {
+                "dedupStrategy": "none",
+                "enableLogDetails": true,
+                "prettifyLogMessage": false,
+                "showCommonLabels": false,
+                "showLabels": true,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "wrapLogMessage": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "loki",
+                        "uid": "loki"
+                    },
+                    "editorMode": "code",
+                    "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
+                    "queryType": "range",
+                    "refId": "A"
+                }
+            ],
+            "title": "全4層 稼働ログ（Envoy / Frontend / Backend / PostgreSQL）",
+            "type": "logs"
+        }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 39,
+    "tags": [
+        "opentelemetry",
+        "portfolio",
+        "traces"
+    ],
+    "templating": {
+        "list": [
+            {
+                "current": {
+                    "selected": false,
+                    "text": "",
+                    "value": ""
+                },
+                "hide": 0,
+                "label": "Trace ID",
+                "name": "trace_id",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": "",
+                        "value": ""
+                    }
+                ],
+                "query": "",
+                "skipUrlSync": false,
+                "type": "textbox"
+            },
+            {
+                "allValue": "portfolio-.*",
+                "current": {
+                    "selected": true,
+                    "text": [
+                        "All"
+                    ],
+                    "value": [
+                        "$__all"
+                    ]
+                },
+                "hide": 0,
+                "includeAll": true,
+                "label": "ログ対象コンテナ",
+                "multi": true,
+                "name": "service",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-envoy",
+                        "value": "portfolio-envoy"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-frontend",
+                        "value": "portfolio-frontend"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-backend",
+                        "value": "portfolio-backend"
+                    },
+                    {
+                        "selected": false,
+                        "text": "portfolio-db",
+                        "value": "portfolio-db"
+                    }
+                ],
+                "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db",
+                "skipUrlSync": false,
+                "type": "custom"
+            },
+            {
+                "current": {
+                    "selected": false,
+                    "text": "",
+                    "value": ""
+                },
+                "hide": 0,
+                "label": "ログ検索",
+                "name": "log_keyword",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": "",
+                        "value": ""
+                    }
+                ],
+                "query": "",
+                "skipUrlSync": false,
+                "type": "textbox"
+            }
+        ]
+    },
+    "time": {
+        "from": "now-30m",
+        "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "2. Distributed Traces & Logs",
+    "uid": "otel-traces",
+    "version": 1
+}

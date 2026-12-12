@@ -4,9 +4,53 @@
   },
   "editable": false,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 1,
+  "graphTooltip": 0,
   "id": null,
   "links": [
+    {
+      "asDropdown": false,
+      "icon": "apps",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "0. TOP",
+      "type": "link",
+      "url": "/monitor/d/otel-portfolio/portfolio-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "1. SLO 単体表示",
+      "type": "link",
+      "url": "/monitor/d/otel-slo/sli-slo-dashboard"
+    },
+    {
+      "asDropdown": false,
+      "icon": "compass",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "2. 分散トレース 単体表示",
+      "type": "link",
+      "url": "/monitor/d/otel-traces/distributed-traces"
+    },
+    {
+      "asDropdown": false,
+      "icon": "bolt",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "3. リソース 単体表示",
+      "type": "link",
+      "url": "/monitor/d/otel-resources/container-resource-monitor"
+    },
     {
       "asDropdown": false,
       "icon": "external link",
@@ -14,8 +58,7 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": false,
-      "title": "← ポートフォリオ Top画面へ戻る",
-      "tooltip": "メインのポートフォリオ画面へ戻ります",
+      "title": "← ポートフォリオ Topへ",
       "type": "link",
       "url": "/"
     },
@@ -26,19 +69,234 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": false,
-      "title": "ジッター遅延テスト画面へ",
-      "tooltip": "遅延トレースを発行する画面へ移動します",
+      "title": "ジッター遅延テストへ",
       "type": "link",
       "url": "/jitter-test"
     }
   ],
   "panels": [
     {
-      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "システム全体のレイテンシSLO（応答: 500ms以内, リクエスト成功率: 99%以上）を確認できる。",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "max": 100,
+          "min": 90,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 99
+              },
+              {
+                "color": "green",
+                "value": 99.5
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 3
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "100 * (1 - clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+          "instant": true,
+          "legendFormat": "SLO目標: 99.00%以上",
+          "refId": "A"
+        }
+      ],
+      "title": "システム全体 応答500ms以内率",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "サーバ起因エラーの非発生率を確認できる。",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "max": 100,
+          "min": 95,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 99.5
+              },
+              {
+                "color": "green",
+                "value": 99.9
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 3
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "100 * (1 - (sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+          "instant": true,
+          "legendFormat": "リクエスト成功率",
+          "refId": "A"
+        }
+      ],
+      "title": "システム全体のリクエスト成功率",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "システムが許容するエラーの残量を確認できる。",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 3
+      },
+      "id": 12,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "clamp(100 * (1 - (clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9)) / 0.01), 0, 100)",
+          "instant": true,
+          "legendFormat": "エラー許容枠の残量",
+          "refId": "A"
+        }
+      ],
+      "title": "システム全体 エラーバジェット残量",
+      "type": "gauge"
+    },
+    {
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
       "options": {
-        "code": { "language": "plaintext", "showLineNumbers": false, "showMiniMap": false },
-        "content": "### OpenTelemetry 稼働可視化ダッシュボード（閲覧専用モード）\n- **分散トレース確認:** 左下の「直近の分散トレース一覧」で `Trace ID` をクリック（またはジッター検証画面から遷移）すると、右隣に **Envoy → Go Backend → PostgreSQL** の処理時間内訳が表示されます。\n- **プライバシー保護・省リソース監視:** 下段の稼働ログは OpenTelemetry Collector で **IPアドレスを `[MASKED_IP]` に自動置換** しており、コンテナ負荷は cAdvisor を使わず `docker_stats` レシーバで軽量収集しています。",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "### OpenTelemetry 稼働可視化ダッシュボード\n- **分散トレース確認:** 左下の「直近の分散トレース一覧」で `Trace ID` をクリック（またはジッター検証画面から遷移）すると、右隣に処理時間内訳が表示されます。\n- **プライバシー保護・省リソース監視:** 下段の稼働ログは OpenTelemetry Collector で **自動置換** しており、コンテナ負荷は  `docker_stats` レシーバで収集しています。",
         "mode": "markdown"
       },
       "title": "",
@@ -46,21 +304,32 @@
       "type": "text"
     },
     {
-      "datasource": { "type": "tempo", "uid": "tempo" },
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
       "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係（リクエストレート・応答時間・エラー率）を表示します。",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
       },
-      "gridPos": { "h": 11, "w": 24, "x": 10, "y": 3 },
-      "id": 6,
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 10,
+        "y": 8
+      },
+      "id": 7,
       "options": {
         "edges": {},
         "nodes": {}
       },
       "targets": [
         {
-          "datasource": { "type": "tempo", "uid": "tempo" },
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
           "queryType": "serviceMap",
           "refId": "A",
           "serviceMapQuery": ""
@@ -70,12 +339,18 @@
       "type": "nodeGraph"
     },
     {
-      "datasource": { "type": "tempo", "uid": "tempo" },
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
       "fieldConfig": {
         "defaults": {},
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Trace ID" },
+            "matcher": {
+              "id": "byName",
+              "options": "Trace ID"
+            },
             "properties": [
               {
                 "id": "links",
@@ -90,7 +365,10 @@
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "traceID" },
+            "matcher": {
+              "id": "byName",
+              "options": "traceID"
+            },
             "properties": [
               {
                 "id": "links",
@@ -106,16 +384,31 @@
           }
         ]
       },
-      "gridPos": { "h": 11, "w": 10, "x": 0, "y": 14 },
+      "gridPos": {
+        "h": 11,
+        "w": 10,
+        "x": 0,
+        "y": 14
+      },
       "id": 2,
       "options": {
         "cellHeight": "sm",
-        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
         "showHeader": true
       },
       "targets": [
         {
-          "datasource": { "type": "tempo", "uid": "tempo" },
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
           "limit": 20,
           "query": "{}",
           "queryType": "traceql",
@@ -127,168 +420,69 @@
       "type": "table"
     },
     {
-      "datasource": { "type": "tempo", "uid": "tempo" },
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
       "description": "上部の Trace ID 変数、または左表のクリックで選択されたトレースのスパン波形を表示します。",
-      "gridPos": { "h": 11, "w": 14, "x": 10, "y": 14 },
+      "gridPos": {
+        "h": 11,
+        "w": 14,
+        "x": 10,
+        "y": 14
+      },
       "id": 3,
       "options": {},
       "targets": [
         {
-          "datasource": { "type": "tempo", "uid": "tempo" },
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
           "query": "${trace_id}",
           "queryType": "traceql",
           "refId": "A"
         }
       ],
-      "title": "分散トレース波形（Envoy → Go Backend → PostgreSQL） [Trace ID: $trace_id]",
+      "title": "分散トレース波形 [Trace ID: $trace_id]",
       "type": "traces"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "lineWidth": 2,
-            "showPoints": "never"
-          },
-          "min": 0,
-          "max": 100,
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 25 },
-      "id": 4,
-      "options": {
-        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "editorMode": "code",
-          "expr": "container_cpu_utilization_ratio{container_name=~\"portfolio-.*\"}",
-          "legendFormat": "{{container_name}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "コンテナ別 CPU使用率",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "lineWidth": 2,
-            "showPoints": "never"
-          },
-          "min": 0,
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 25 },
-      "id": 5,
-      "options": {
-        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "editorMode": "code",
-          "expr": "container_memory_usage_total_bytes{container_name=~\"portfolio-.*\"} or container_memory_usage_total{container_name=~\"portfolio-.*\"}",
-          "legendFormat": "{{container_name}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "コンテナ別 メモリ使用量",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 33 },
-      "id": 6,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": false,
-        "showCommonLabels": false,
-        "showLabels": true,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "editorMode": "code",
-          "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
-          "queryType": "range",
-          "refId": "A"
-        }
-      ],
-      "title": "全4層 稼働ログ（Envoy / Frontend / Backend / PostgreSQL — IPアドレス等のセンシティブ情報はマスク済み）",
-      "type": "logs"
     }
   ],
   "refresh": "10s",
   "schemaVersion": 39,
-  "tags": ["opentelemetry", "portfolio"],
+  "tags": [
+    "opentelemetry",
+    "portfolio"
+  ],
   "templating": {
     "list": [
       {
-        "current": { "selected": false, "text": "", "value": "" },
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
         "description": "検証画面から自動連携、またはトレース一覧クリックでセットされます",
         "hide": 0,
         "label": "Trace ID",
         "name": "trace_id",
-        "options": [{ "selected": true, "text": "", "value": "" }],
-        "query": "",
-        "skipUrlSync": false,
-        "type": "textbox"
-      },
-      {
-        "allValue": "portfolio-.*",
-        "current": { "selected": true, "text": ["All"], "value": ["$__all"] },
-        "hide": 0,
-        "includeAll": true,
-        "label": "ログ対象コンテナ",
-        "multi": true,
-        "name": "service",
         "options": [
-          { "selected": true, "text": "All", "value": "$__all" },
-          { "selected": false, "text": "portfolio-envoy", "value": "portfolio-envoy" },
-          { "selected": false, "text": "portfolio-frontend", "value": "portfolio-frontend" },
-          { "selected": false, "text": "portfolio-backend", "value": "portfolio-backend" },
-          { "selected": false, "text": "portfolio-db", "value": "portfolio-db" }
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
         ],
-        "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db",
-        "skipUrlSync": false,
-        "type": "custom"
-      },
-      {
-        "current": { "selected": false, "text": "", "value": "" },
-        "hide": 0,
-        "label": "ログ検索（例: IP）",
-        "name": "log_keyword",
-        "options": [{ "selected": true, "text": "", "value": "" }],
         "query": "",
         "skipUrlSync": false,
         "type": "textbox"
       }
     ]
   },
-  "time": { "from": "now-30m", "to": "now" },
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
   "timepicker": {},
   "timezone": "browser",
   "title": "Portfolio Observability Overview",

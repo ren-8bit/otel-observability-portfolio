@@ -1,0 +1,666 @@
+{
+    "annotations": {
+        "list": []
+    },
+    "editable": false,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "links": [
+        {
+            "asDropdown": false,
+            "icon": "apps",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "0. TOP",
+            "type": "link",
+            "url": "/monitor/d/otel-portfolio/portfolio-overview"
+        },
+        {
+            "asDropdown": false,
+            "icon": "dashboard",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "1. SLO",
+            "type": "link",
+            "url": "/monitor/d/otel-slo/sli-slo-dashboard"
+        },
+        {
+            "asDropdown": false,
+            "icon": "compass",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "2. 分散トレース",
+            "type": "link",
+            "url": "/monitor/d/otel-traces/distributed-traces"
+        },
+        {
+            "asDropdown": false,
+            "icon": "bolt",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "3. リソース",
+            "type": "link",
+            "url": "/monitor/d/otel-resources/container-resource-monitor"
+        }
+    ],
+    "panels": [
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "システム全体のレイテンシSLO（応答: 500ms以内, リクエスト成功率: 99%以上）を確認できる。",
+            "fieldConfig": {
+                "defaults": {
+                    "decimals": 2,
+                    "max": 100,
+                    "min": 90,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 99
+                            },
+                            {
+                                "color": "green",
+                                "value": 99.5
+                            }
+                        ]
+                    },
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 5,
+                "w": 8,
+                "x": 8,
+                "y": 0
+            },
+            "id": 10,
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "",
+                    "values": false
+                },
+                "textMode": "value_and_name"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "100 * (1 - clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "SLO目標: 99.00%以上",
+                    "refId": "A"
+                }
+            ],
+            "title": "システム全体 応答500ms以内率",
+            "type": "stat"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "サーバ起因エラーの非発生率を確認できる。",
+            "fieldConfig": {
+                "defaults": {
+                    "decimals": 2,
+                    "max": 100,
+                    "min": 95,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 99.5
+                            },
+                            {
+                                "color": "green",
+                                "value": 99.9
+                            }
+                        ]
+                    },
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 5,
+                "w": 8,
+                "x": 16,
+                "y": 0
+            },
+            "id": 11,
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "",
+                    "values": false
+                },
+                "textMode": "value_and_name"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "100 * (1 - (sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "リクエスト成功率",
+                    "refId": "A"
+                }
+            ],
+            "title": "システム全体のリクエスト成功率",
+            "type": "stat"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "システムが許容するエラーの残量を確認できる。",
+            "fieldConfig": {
+                "defaults": {
+                    "decimals": 1,
+                    "max": 100,
+                    "min": 0,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "orange",
+                                "value": 20
+                            },
+                            {
+                                "color": "green",
+                                "value": 50
+                            }
+                        ]
+                    },
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 5,
+                "w": 8,
+                "x": 0,
+                "y": 0
+            },
+            "id": 12,
+            "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "",
+                    "values": false
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "editorMode": "code",
+                    "expr": "clamp(100 * (1 - (clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9)) / 0.01), 0, 100)",
+                    "instant": true,
+                    "legendFormat": "エラー許容枠の残量",
+                    "refId": "A"
+                }
+            ],
+            "title": "システム全体 エラーバジェット残量",
+            "type": "gauge"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "コンテナ個別のレイテンシ達成率を確認できる。",
+            "fieldConfig": {
+                "defaults": {
+                    "decimals": 2,
+                    "max": 100,
+                    "min": 0,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "green",
+                                "value": 99
+                            }
+                        ]
+                    },
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 9,
+                "w": 12,
+                "x": 0,
+                "y": 8
+            },
+            "id": 13,
+            "options": {
+                "displayMode": "lcd",
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "left",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "",
+                    "values": false
+                },
+                "showUnfilled": true,
+                "valueMode": "color"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-envoy",
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(envoy_cluster_upstream_rq_time_count{envoy_cluster_name=\"frontend_service\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=\"frontend_service\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_cluster_upstream_rq_time_count{envoy_cluster_name=\"frontend_service\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-frontend",
+                    "refId": "B"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(envoy_cluster_upstream_rq_time_count{envoy_cluster_name=\"backend_service\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=\"backend_service\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_cluster_upstream_rq_time_count{envoy_cluster_name=\"backend_service\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-backend",
+                    "refId": "C"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(envoy_cluster_upstream_rq_time_count{envoy_cluster_name=\"grafana_service\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=\"grafana_service\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_cluster_upstream_rq_time_count{envoy_cluster_name=\"grafana_service\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-grafana",
+                    "refId": "D"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase({__name__=~\"(otelcol_)?rpc_server_duration(_milliseconds)?_count\"}[$__range])) or on() vector(0)) - (sum(increase({__name__=~\"(otelcol_)?rpc_server_duration(_milliseconds)?_bucket\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase({__name__=~\"(otelcol_)?rpc_server_duration(_milliseconds)?_count\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-otel-collector",
+                    "refId": "E"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(prometheus_http_request_duration_seconds_count[$__range])) or on() vector(0)) - (((5/6) * (sum(increase(prometheus_http_request_duration_seconds_bucket{le=\"0.4\"}[$__range])) or on() vector(0))) + ((1/6) * (sum(increase(prometheus_http_request_duration_seconds_bucket{le=\"1\"}[$__range])) or on() vector(0)))), 0) / clamp_min(sum(increase(prometheus_http_request_duration_seconds_count[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-prometheus",
+                    "refId": "F"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(loki_request_duration_seconds_count[$__range])) or on() vector(0)) - (sum(increase(loki_request_duration_seconds_bucket{le=\"0.5\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(loki_request_duration_seconds_count[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-loki",
+                    "refId": "G"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - clamp_min((sum(increase(tempo_request_duration_seconds_count[$__range])) or on() vector(0)) - (sum(increase(tempo_request_duration_seconds_bucket{le=\"0.5\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(tempo_request_duration_seconds_count[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-tempo",
+                    "refId": "H"
+                }
+            ],
+            "title": "コンテナ別 SLO達成率（応答500ms以内 / 目標 99%以上）",
+            "type": "bargauge"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "コンテナ個別のリクエスト成功率を確認できる。",
+            "fieldConfig": {
+                "defaults": {
+                    "decimals": 2,
+                    "max": 100,
+                    "min": 0,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 99.5
+                            },
+                            {
+                                "color": "green",
+                                "value": 99.9
+                            }
+                        ]
+                    },
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 9,
+                "w": 12,
+                "x": 12,
+                "y": 8
+            },
+            "id": 14,
+            "options": {
+                "displayMode": "lcd",
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "left",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "",
+                    "values": false
+                },
+                "showUnfilled": true,
+                "valueMode": "color"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-envoy",
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(envoy_cluster_upstream_rq_xx{envoy_cluster_name=\"frontend_service\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_cluster_upstream_rq_completed{envoy_cluster_name=\"frontend_service\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-frontend",
+                    "refId": "B"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(envoy_cluster_upstream_rq_xx{envoy_cluster_name=\"backend_service\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_cluster_upstream_rq_completed{envoy_cluster_name=\"backend_service\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-backend",
+                    "refId": "C"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(envoy_cluster_upstream_rq_xx{envoy_cluster_name=\"grafana_service\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_cluster_upstream_rq_completed{envoy_cluster_name=\"grafana_service\"}[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-grafana",
+                    "refId": "D"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase({__name__=~\"(otelcol_)?(receiver_refused|exporter_send_failed)_(spans|log_records|metric_points)(_total)?\"}[$__range])) or on() vector(0)) / clamp_min((sum(increase({__name__=~\"(otelcol_)?receiver_(accepted|refused)_(spans|log_records|metric_points)(_total)?\"}[$__range])) or on() vector(0)), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-otel-collector",
+                    "refId": "E"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(prometheus_http_requests_total{code=~\"5..\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(prometheus_http_requests_total[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-prometheus",
+                    "refId": "F"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(loki_request_duration_seconds_count{status_code=~\"5..|error.*\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(loki_request_duration_seconds_count[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-loki",
+                    "refId": "G"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "100 * (1 - (sum(increase(tempo_request_duration_seconds_count{status_code=~\"5..|error.*\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(tempo_request_duration_seconds_count[$__range])) or on() vector(0), 1e-9))",
+                    "instant": true,
+                    "legendFormat": "portfolio-tempo",
+                    "refId": "H"
+                }
+            ],
+            "title": "コンテナ別 リクエスト成功率",
+            "type": "bargauge"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "description": "リクエスト経路別のP99応答時間推移です。赤い破線（500ms）を下回っていれば直近区間の99%以上が500ms以内で応答しています。",
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "drawStyle": "line",
+                        "fillOpacity": 10,
+                        "lineWidth": 2,
+                        "showPoints": "auto",
+                        "thresholdsStyle": {
+                            "mode": "line"
+                        }
+                    },
+                    "min": 0,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "red",
+                                "value": 500
+                            }
+                        ]
+                    },
+                    "unit": "ms"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 17
+            },
+            "id": 15,
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "histogram_quantile(0.99, sum by (le) (rate(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\"}[2m])))",
+                    "legendFormat": "portfolio-envoy",
+                    "range": true,
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "histogram_quantile(0.99, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=\"frontend_service\"}[2m])))",
+                    "legendFormat": "portfolio-frontend",
+                    "range": true,
+                    "refId": "B"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "histogram_quantile(0.99, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=\"backend_service\"}[2m])))",
+                    "legendFormat": "portfolio-backend",
+                    "range": true,
+                    "refId": "C"
+                },
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "expr": "histogram_quantile(0.99, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=\"grafana_service\"}[2m])))",
+                    "legendFormat": "portfolio-grafana",
+                    "range": true,
+                    "refId": "D"
+                }
+            ],
+            "title": "サービス経路別 P99 応答時間推移（赤線: SLO閾値 500ms）",
+            "type": "timeseries"
+        }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 39,
+    "tags": [
+        "opentelemetry",
+        "portfolio",
+        "slo"
+    ],
+    "templating": {
+        "list": []
+    },
+    "time": {
+        "from": "now-30m",
+        "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "1. SLI / SLO Dashboard",
+    "uid": "otel-slo",
+    "version": 1
+}

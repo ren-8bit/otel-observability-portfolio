@@ -10,3 +10,36 @@ scrape_configs:
   - job_name: "prometheus"
     static_configs:
       - targets: ["localhost:9090"]
+
+  - job_name: "envoy-sli"
+    metrics_path: /stats/prometheus
+    static_configs:
+      - targets: ["envoy:9901"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "envoy_(http_downstream_rq_(xx|completed|time_(bucket|count|sum))|cluster_upstream_rq_(xx|completed|time_(bucket|count|sum)))"
+        action: keep
+
+  - job_name: "otel-collector-internal"
+    static_configs:
+      - targets: ["otel-collector:8888"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "(otelcol_)?(receiver_(accepted|refused)_(spans|log_records|metric_points)(_total)?|exporter_(sent|send_failed)_(spans|log_records|metric_points)(_total)?|rpc_server_duration(_milliseconds)?_(bucket|count|sum))"
+        action: keep
+
+  - job_name: "loki-sli"
+    static_configs:
+      - targets: ["loki:3100"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "loki_request_duration_seconds_(bucket|count|sum)"
+        action: keep
+
+  - job_name: "tempo-sli"
+    static_configs:
+      - targets: ["tempo:3200"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "tempo_request_duration_seconds_(bucket|count|sum)"
+        action: keep
