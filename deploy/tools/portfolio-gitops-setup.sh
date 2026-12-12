@@ -28,7 +28,7 @@ chmod 644 /etc/systemd/system/portfolio-gitops.service /etc/systemd/system/portf
 systemctl daemon-reload
 
 systemctl start portfolio-gitops.service
-echo "サービス起動までの待つ" && sleep 60
+echo "サービス起動までの待つ" && sleep 30
 systemctl enable --now portfolio-gitops.timer
 
 exit 0

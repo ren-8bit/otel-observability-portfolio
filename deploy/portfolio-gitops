@@ -2,7 +2,7 @@
 REPO_DIR=/opt/otel-observability-portfolio
 REPO_ORG=ren-8bit
 BRANCH=main
-COMPOSE_FILE=docker-compose.yml
+COMPOSE_FILE=docker-compose.yaml
 
 # 同一コミットでの最大リトライ回数（超過時は次の新コミットまで待機）
 MAX_RETRIES=3
