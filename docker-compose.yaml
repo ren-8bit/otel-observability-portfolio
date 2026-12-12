@@ -17,6 +17,15 @@ services:
       - ssl_proxy_net
       - otel_internal_net
     logging: *monitored-logging
+    depends_on:
+      otel-collector:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/envoy/8080' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   frontend:
     build:
@@ -27,6 +36,15 @@ services:
     networks:
       - otel_internal_net
     logging: *monitored-logging
+    depends_on:
+      otel-collector:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://frontend:80/__health/front || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   backend:
     build:
@@ -55,7 +73,7 @@ services:
     mem_limit: 112m
     environment:
       POSTGRES_USER: portfolio
-      POSTGRES_PASSWORD: portfolio_local_pw
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-portfolio_local_pw}"
       POSTGRES_DB: portfolio
     command:
       - "postgres"
@@ -82,7 +100,7 @@ services:
       - otel_internal_net
     logging: *monitored-logging
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -h db || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -178,6 +196,13 @@ services:
       - grafana_data:/var/lib/grafana
     networks:
       - otel_internal_net
+    depends_on:
+      prometheus:
+        condition: service_started
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
 
 networks:
   ssl_proxy_net:
