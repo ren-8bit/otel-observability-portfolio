@@ -9,6 +9,7 @@ receivers:
   docker_stats:
     endpoint: unix:///var/run/docker.sock
     collection_interval: 15s
+    api_version: "1.44"
 
   # コンテナログ収集
   filelog:
