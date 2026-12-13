@@ -410,7 +410,7 @@
                     "refId": "A"
                 }
             ],
-            "title": "稼働ログ（Envoy / Frontend / Backend / PostgreSQL）",
+            "title": "稼働ログ",
             "type": "logs"
         }
     ],

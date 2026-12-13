@@ -43,17 +43,22 @@ static_resources:
                     - name: portfolio_vhost
                       domains: ["*"]
                       routes:
-                        # Grafanaの設定確認・管理画面・ログインAPIを完全遮断
+                        # Grafanaの設定確認・管理画面・ログインAPIを制御
                         - match:
                             safe_regex:
-                              regex: "^/monitor/(admin|connections|org|profile|alerting|login|explore).*"
+                              regex: "^/monitor/api/(datasources|ds)/(annotations|proxy|query).*"
+                          route:
+                            cluster: grafana_service
+                        - match:
+                            safe_regex:
+                              regex: "^/monitor/(admin|connections|org|profile|alerting|login).*"
                           direct_response:
                             status: 403
                             body:
                               inline_string: "Forbidden: The access is not allowed."
                         - match:
                             safe_regex:
-                              regex: "^/monitor/(api/admin|api/org|api/datasources/).*"
+                              regex: "^/monitor/api/(admin|org|datasources|ds).*"
                           direct_response:
                             status: 403
                             body:

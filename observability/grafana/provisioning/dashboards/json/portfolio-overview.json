@@ -95,11 +95,11 @@
               },
               {
                 "color": "yellow",
-                "value": 99
+                "value": 90
               },
               {
                 "color": "green",
-                "value": 99.5
+                "value": 95.0
               }
             ]
           },
@@ -137,7 +137,6 @@
           "editorMode": "code",
           "expr": "100 * (1 - clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
           "instant": true,
-          "legendFormat": "SLO目標: 99.00%以上",
           "refId": "A"
         }
       ],
@@ -164,11 +163,11 @@
               },
               {
                 "color": "yellow",
-                "value": 99.5
+                "value": 90.0
               },
               {
                 "color": "green",
-                "value": 99.9
+                "value": 95.0
               }
             ]
           },
@@ -206,7 +205,6 @@
           "editorMode": "code",
           "expr": "100 * (1 - (sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
           "instant": true,
-          "legendFormat": "リクエスト成功率",
           "refId": "A"
         }
       ],
@@ -308,7 +306,7 @@
         "type": "tempo",
         "uid": "tempo"
       },
-      "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係（リクエストレート・応答時間・エラー率）を表示します。",
+      "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係を表示します。",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
@@ -335,7 +333,7 @@
           "serviceMapQuery": ""
         }
       ],
-      "title": "サービスグラフ（Envoy → FE / BE → DB）",
+      "title": "サービスグラフ",
       "type": "nodeGraph"
     },
     {
@@ -346,24 +344,6 @@
       "fieldConfig": {
         "defaults": {},
         "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Trace ID"
-            },
-            "properties": [
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "targetBlank": false,
-                    "title": "このトレース波形を右パネルで表示",
-                    "url": "/monitor/d/otel-portfolio/portfolio-overview?var-trace_id=${__value.raw}"
-                  }
-                ]
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byName",
@@ -409,14 +389,33 @@
             "type": "tempo",
             "uid": "tempo"
           },
+          "filters": [],
           "limit": 20,
           "query": "{ duration > 0ms }",
-          "queryType": "traceql",
+          "queryType": "traceqlSearch",
           "refId": "A",
           "tableType": "traces"
         }
       ],
-      "title": "直近の分散トレース一覧（Trace IDクリックで波形表示）",
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "destinationType": "string",
+                "targetField": "traceID"
+              },
+              {
+                "destinationType": "string",
+                "targetField": "spanID"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "title": "直近の分散トレース一覧",
       "type": "table"
     },
     {
@@ -446,6 +445,43 @@
       ],
       "title": "分散トレース波形 [Trace ID: $trace_id]",
       "type": "traces"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 6,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "稼働ログ",
+      "type": "logs"
     }
   ],
   "refresh": "10s",
@@ -466,6 +502,73 @@
         "hide": 0,
         "label": "Trace ID",
         "name": "trace_id",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      },
+      {
+        "allValue": "portfolio-.*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "includeAll": true,
+        "label": "ログ対象コンテナ",
+        "multi": true,
+        "name": "service",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "portfolio-envoy",
+            "value": "portfolio-envoy"
+          },
+          {
+            "selected": false,
+            "text": "portfolio-frontend",
+            "value": "portfolio-frontend"
+          },
+          {
+            "selected": false,
+            "text": "portfolio-backend",
+            "value": "portfolio-backend"
+          },
+          {
+            "selected": false,
+            "text": "portfolio-db",
+            "value": "portfolio-db"
+          }
+        ],
+        "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "ログ検索",
+        "name": "log_keyword",
         "options": [
           {
             "selected": true,

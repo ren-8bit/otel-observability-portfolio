@@ -95,11 +95,11 @@
                             },
                             {
                                 "color": "yellow",
-                                "value": 99
+                                "value": 90
                             },
                             {
                                 "color": "green",
-                                "value": 99.5
+                                "value": 95.0
                             }
                         ]
                     },
@@ -137,7 +137,6 @@
                     "editorMode": "code",
                     "expr": "100 * (1 - clamp_min((sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0)) - (sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) or on() vector(0)), 0) / clamp_min(sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
                     "instant": true,
-                    "legendFormat": "SLO目標: 99.00%以上",
                     "refId": "A"
                 }
             ],
@@ -164,11 +163,11 @@
                             },
                             {
                                 "color": "yellow",
-                                "value": 99.5
+                                "value": 90
                             },
                             {
                                 "color": "green",
-                                "value": 99.9
+                                "value": 95
                             }
                         ]
                     },
@@ -206,7 +205,6 @@
                     "editorMode": "code",
                     "expr": "100 * (1 - (sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
                     "instant": true,
-                    "legendFormat": "リクエスト成功率",
                     "refId": "A"
                 }
             ],
@@ -301,8 +299,12 @@
                                 "value": null
                             },
                             {
+                                "color": "yellow",
+                                "value": 90
+                            },
+                            {
                                 "color": "green",
-                                "value": 99
+                                "value": 95
                             }
                         ]
                     },
@@ -439,11 +441,11 @@
                             },
                             {
                                 "color": "yellow",
-                                "value": 99.5
+                                "value": 90
                             },
                             {
                                 "color": "green",
-                                "value": 99.9
+                                "value": 95
                             }
                         ]
                     },

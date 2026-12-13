@@ -1,4 +1,4 @@
-stream_over_http_enabled: true
+stream_over_http_enabled: false
 
 server:
   http_listen_port: 3200
