@@ -28,7 +28,7 @@ if ! flock -n 9; then
   exit 0
 fi
 
-export GTI_SSH_COMMAND "ssh -i ${STATE_DIR}/.ssh/id_ed25519"
+export GIT_SSH_COMMAND="ssh -i ${STATE_DIR}/.ssh/id_ed25519"
 
 cd "${REPO_DIR}"
 git config --global --add safe.directory "${REPO_DIR}" 2>/dev/null || true
