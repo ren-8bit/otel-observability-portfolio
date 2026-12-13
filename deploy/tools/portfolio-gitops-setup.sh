@@ -15,10 +15,10 @@ mkdir -p /usr/local/sbin
 mkdir -p /etc/portfolio-gitops
 chmod 700 /etc/portfolio-gitops
 
-cp ../portfolio-gitops-deploy.sh /usr/local/sbin/portfolio-gitops-deploy.sh
-cp ../portfolio-gitops /etc/default/portfolio-gitops
-cp ../portfolio-gitops.service /etc/systemd/system/portfolio-gitops.service
-cp ../portfolio-gitops.timer /etc/systemd/system/portfolio-gitops.timer
+cp -a ../portfolio-gitops-deploy.sh /usr/local/sbin/portfolio-gitops-deploy.sh
+cp -a ../portfolio-gitops /etc/default/portfolio-gitops
+cp -a ../portfolio-gitops.service /etc/systemd/system/portfolio-gitops.service
+cp -a ../portfolio-gitops.timer /etc/systemd/system/portfolio-gitops.timer
 
 chmod 600 /etc/default/portfolio-gitops
 chown root:root /usr/local/sbin/portfolio-gitops-deploy.sh
