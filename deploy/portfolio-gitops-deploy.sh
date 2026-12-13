@@ -122,7 +122,7 @@ fi
 
 # コンテナのロールアウト
 log "コンテナのロールアウトを実行中..."
-"${COMPOSE_CMD[@]}" up -d --no-build --remove-orphans
+"${COMPOSE_CMD[@]}" up -d --no-build
 
 # バインドマウント設定ファイル更新時の対象コンテナ再起動
 if [ "${FORCE_FULL_DEPLOY}" = "false" ] && [ -n "${CHANGED_FILES}" ]; then
@@ -159,7 +159,7 @@ if [ "${UNHEALTHY}" -ne 0 ]; then
 fi
 
 # 成功状態の記録と古いキャッシュの整理
-log "${REMOTE_SHA}" > "${DEPLOYED_SHA_FILE}"
+echo "${REMOTE_SHA}" > "${DEPLOYED_SHA_FILE}"
 rm -f "${FAILED_SHA_FILE}" "${FAIL_COUNT_FILE}"
 
 docker image prune -f >/dev/null 2>&1 || true
