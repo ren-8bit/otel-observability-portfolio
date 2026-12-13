@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+
+defaults:
+  - template: "new_issue.yml"
+    name: "1. 機能管理票の作成"
+    description: "機能管理票を作成する。"

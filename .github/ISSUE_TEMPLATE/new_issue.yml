@@ -1,0 +1,19 @@
+
+name: "1. 機能管理票の作成"
+labels: ["issue", "feat"]
+title: "[Feat.] :"
+description: "機能管理票を作成する。"
+body:
+  - type: textarea
+    id: feat_summary
+    attributes:
+      label: 機能概要
+      value: |
+        ## 概要
+        
+        ## 背景
+
+        ## 完了条件
+
+    validations:
+      required: true
