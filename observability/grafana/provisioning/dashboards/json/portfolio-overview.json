@@ -57,21 +57,21 @@
       "includeVars": false,
       "keepTime": false,
       "tags": [],
-      "targetBlank": false,
-      "title": "← ポートフォリオ Topへ",
+      "targetBlank": true,
+      "title": "ポートフォリオ Topへ",
       "type": "link",
-      "url": "/"
+      "url": "/rp/"
     },
     {
       "asDropdown": false,
-      "icon": "bolt",
+      "icon": "external link",
       "includeVars": false,
       "keepTime": false,
       "tags": [],
-      "targetBlank": false,
+      "targetBlank": true,
       "title": "ジッター遅延テストへ",
       "type": "link",
-      "url": "/jitter-test"
+      "url": "/rp/jitter-test"
     }
   ],
   "panels": [
@@ -410,7 +410,7 @@
             "uid": "tempo"
           },
           "limit": 20,
-          "query": "{}",
+          "query": "{ duration > 0ms }",
           "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"

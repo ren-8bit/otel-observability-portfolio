@@ -50,6 +50,28 @@
             "title": "3. リソース",
             "type": "link",
             "url": "/monitor/d/otel-resources/container-resource-monitor"
+        },
+        {
+            "asDropdown": false,
+            "icon": "external link",
+            "includeVars": false,
+            "keepTime": false,
+            "tags": [],
+            "targetBlank": true,
+            "title": "ポートフォリオ Topへ",
+            "type": "link",
+            "url": "/rp/"
+        },
+        {
+            "asDropdown": false,
+            "icon": "external link",
+            "includeVars": false,
+            "keepTime": false,
+            "tags": [],
+            "targetBlank": true,
+            "title": "ジッター遅延テストへ",
+            "type": "link",
+            "url": "/rp/jitter-test"
         }
     ],
     "panels": [
@@ -160,7 +182,7 @@
                         "uid": "tempo"
                     },
                     "limit": 20,
-                    "query": "{}",
+                    "query": "{ duration > 0ms }",
                     "queryType": "traceql",
                     "refId": "A",
                     "tableType": "traces"

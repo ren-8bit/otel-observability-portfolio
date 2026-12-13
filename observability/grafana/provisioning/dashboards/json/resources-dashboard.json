@@ -50,6 +50,28 @@
             "title": "3. リソース",
             "type": "link",
             "url": "/monitor/d/otel-resources/container-resource-monitor"
+        },
+        {
+            "asDropdown": false,
+            "icon": "external link",
+            "includeVars": false,
+            "keepTime": false,
+            "tags": [],
+            "targetBlank": true,
+            "title": "ポートフォリオ Topへ",
+            "type": "link",
+            "url": "/rp/"
+        },
+        {
+            "asDropdown": false,
+            "icon": "external link",
+            "includeVars": false,
+            "keepTime": false,
+            "tags": [],
+            "targetBlank": true,
+            "title": "ジッター遅延テストへ",
+            "type": "link",
+            "url": "/rp/jitter-test"
         }
     ],
     "panels": [
@@ -388,7 +410,7 @@
                     "refId": "A"
                 }
             ],
-            "title": "全4層 稼働ログ（Envoy / Frontend / Backend / PostgreSQL — IPアドレス等のセンシティブ情報はマスク済み）",
+            "title": "稼働ログ（Envoy / Frontend / Backend / PostgreSQL）",
             "type": "logs"
         }
     ],

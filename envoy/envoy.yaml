@@ -75,6 +75,15 @@ static_resources:
                             status: 403
                             body:
                               inline_string: "Forbidden: The access is not allowed."
+                        # Grafanaからポートフォリオへの移動用
+                        - match:
+                            path: "/monitor/rp/"
+                          redirect:
+                            path_redirect: "/"
+                        - match:
+                            path: "/monitor/rp/jitter-test"
+                          redirect:
+                            path_redirect: "/jitter-test"
                         # /monitor アクセスを /monitor/ へ正規化
                         - match:
                             path: "/monitor"
