@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -15,13 +14,6 @@ import (
 	"portfolio-backend/internal/repository"
 	"portfolio-backend/internal/telemetry"
 )
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
-	// TODO: DB接続などの依存関係処理
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-}
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -50,7 +42,6 @@ func main() {
 	mux := http.NewServeMux()
 	handler.RegisterRoutes(mux, repo)
 
-	http.HandleFunc("/healthz", healthHandler)
 	srv := &http.Server{
 		Addr:              ":8080",
 		Handler:           telemetry.WrapHTTPHandler(mux),
