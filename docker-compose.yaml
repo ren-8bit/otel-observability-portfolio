@@ -215,6 +215,33 @@ services:
       tempo:
         condition: service_started
 
+  synthetic-probe:
+    image: curlimages/curl:8.11.1
+    container_name: portfolio-synthetic-probe
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    mem_limit: 32m
+    environment:
+      TZ: Asia/Tokyo
+      INTERVAL_SEC: "45"
+      CURL_MAX_TIME: "5"
+      DEBUG_MODE: "true"
+      ENVOY_DIRECT_URL: "http://envoy:9901/ready"
+      ENVOY_BASE_URL: "http://envoy:8080"
+      FRONTEND_URL: "/__health/front"
+      ENABLE_BACKEND_LOAD: "true"
+      BACKEND_API_PATH: "/__health/backend"
+      BACKEND_API_METHOD: "GET"
+    volumes:
+      - ./observability/synthetic-probe/probe.sh:/usr/local/bin/probe.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/probe.sh"]
+    networks:
+      - otel_internal_net
+    depends_on:
+      - envoy
+
 networks:
   ssl_proxy_net:
     external: true

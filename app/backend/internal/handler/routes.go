@@ -18,6 +18,7 @@ type Handler struct {
 
 func RegisterRoutes(mux *http.ServeMux, repo *repository.Repository) {
 	h := &Handler{repo: repo}
+	mux.HandleFunc("GET /__health/backend", h.lightHealthCheckHandler)
 	mux.HandleFunc("GET /api/health", h.handleHealth)
 	mux.HandleFunc("GET /api/jitter/config", h.handleGetConfig)
 	mux.HandleFunc("POST /api/jitter/config", h.handleUpdateConfig)
@@ -25,6 +26,16 @@ func RegisterRoutes(mux *http.ServeMux, repo *repository.Repository) {
 }
 
 func (h *Handler) handleHealth(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// 軽量ヘルスチェック
+func (h *Handler) lightHealthCheckHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
