@@ -8,71 +8,71 @@
   "id": null,
   "links": [
     {
-      "asDropdown": false,
-      "icon": "apps",
-      "includeVars": true,
-      "keepTime": true,
-      "tags": [],
-      "targetBlank": false,
-      "title": "0. TOP",
-      "type": "link",
-      "url": "/monitor/d/otel-portfolio/portfolio-overview"
-    },
-    {
-      "asDropdown": false,
-      "icon": "dashboard",
-      "includeVars": false,
-      "keepTime": true,
-      "tags": [],
-      "targetBlank": false,
-      "title": "1. SLO 単体表示",
-      "type": "link",
-      "url": "/monitor/d/otel-slo/sli-slo-dashboard"
-    },
-    {
-      "asDropdown": false,
-      "icon": "compass",
-      "includeVars": true,
-      "keepTime": true,
-      "tags": [],
-      "targetBlank": false,
-      "title": "2. 分散トレース 単体表示",
-      "type": "link",
-      "url": "/monitor/d/otel-traces/distributed-traces"
-    },
-    {
-      "asDropdown": false,
-      "icon": "bolt",
-      "includeVars": false,
-      "keepTime": true,
-      "tags": [],
-      "targetBlank": false,
-      "title": "3. リソース 単体表示",
-      "type": "link",
-      "url": "/monitor/d/otel-resources/container-resource-monitor"
-    },
-    {
-      "asDropdown": false,
-      "icon": "external link",
-      "includeVars": false,
-      "keepTime": false,
-      "tags": [],
-      "targetBlank": true,
-      "title": "ポートフォリオ Topへ",
-      "type": "link",
-      "url": "/rp/"
-    },
-    {
-      "asDropdown": false,
-      "icon": "external link",
-      "includeVars": false,
-      "keepTime": false,
-      "tags": [],
-      "targetBlank": true,
-      "title": "ジッター遅延テストへ",
-      "type": "link",
-      "url": "/rp/jitter-test"
-    }
+            "asDropdown": false,
+            "icon": "apps",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "0. TOP",
+            "type": "link",
+            "url": "/monitor/d/otel-portfolio/portfolio-overview"
+        },
+        {
+            "asDropdown": false,
+            "icon": "dashboard",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "1. SLO",
+            "type": "link",
+            "url": "/monitor/d/otel-slo/sli-slo-dashboard"
+        },
+        {
+            "asDropdown": false,
+            "icon": "compass",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "2. 分散トレース",
+            "type": "link",
+            "url": "/monitor/d/otel-traces/distributed-traces"
+        },
+        {
+            "asDropdown": false,
+            "icon": "bolt",
+            "includeVars": false,
+            "keepTime": true,
+            "tags": [],
+            "targetBlank": false,
+            "title": "3. リソース",
+            "type": "link",
+            "url": "/monitor/d/otel-resources/container-resource-monitor"
+        },
+        {
+            "asDropdown": false,
+            "icon": "external link",
+            "includeVars": false,
+            "keepTime": false,
+            "tags": [],
+            "targetBlank": true,
+            "title": "ポートフォリオ Topへ",
+            "type": "link",
+            "url": "/rp/"
+        },
+        {
+            "asDropdown": false,
+            "icon": "external link",
+            "includeVars": false,
+            "keepTime": false,
+            "tags": [],
+            "targetBlank": true,
+            "title": "ジッター遅延テストへ",
+            "type": "link",
+            "url": "/rp/jitter-test"
+        }
   ],
   "panels": [
     {
