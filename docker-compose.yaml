@@ -151,6 +151,7 @@ services:
       - prom_data:/prometheus
     networks:
       - otel_internal_maintenance
+    logging: *monitored-logging
 
   loki:
     image: grafana/loki:3.2.0
@@ -243,6 +244,7 @@ services:
     entrypoint: ["/bin/sh", "/usr/local/bin/probe.sh"]
     networks:
       - otel_internal_net
+    logging: *monitored-logging
     depends_on:
       - envoy
 

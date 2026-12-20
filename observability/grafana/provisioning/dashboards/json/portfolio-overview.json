@@ -554,9 +554,19 @@
             "selected": false,
             "text": "portfolio-db",
             "value": "portfolio-db"
+          },
+          {
+            "selected": false,
+            "text": "portfolio-otel-collector",
+            "value": "portfolio-otel-collector"
+          },
+          {
+            "selected": false,
+            "text": "portfolio-synthetic-probe",
+            "value": "portfolio-synthetic-probe"
           }
         ],
-        "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db",
+        "query": "portfolio-envoy,portfolio-frontend,portfolio-backend,portfolio-db,portfolio-otel-collector,portfolio-synthetic-probe",
         "skipUrlSync": false,
         "type": "custom"
       },

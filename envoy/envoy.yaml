@@ -49,6 +49,11 @@ static_resources:
                               regex: "^/monitor/api/(datasources|ds)/(annotations|proxy|query).*"
                           route:
                             cluster: grafana_service
+                          tracing:
+                            client_sampling:
+                              numerator: 0
+                            random_sampling:
+                              numerator: 0
                         - match:
                             safe_regex:
                               regex: "^/monitor/(admin|connections|org|profile|alerting|login).*"
@@ -63,12 +68,6 @@ static_resources:
                             status: 403
                             body:
                               inline_string: "Forbidden: The access is not allowed."
-                        # 設定JSONの閲覧は次のルールで遮断）
-                        #- match:
-                        #    safe_regex:
-                        #      regex: "^/monitor/api/datasources/(proxy/|uid/[^/]+/resources/).*"
-                        #  route:
-                        #    cluster: grafana_service
                         # Grafanaへの更新系HTTPメソッド [PUT/DELETE/PATCH] を遮断
                         - match:
                             prefix: "/monitor/"
@@ -99,6 +98,11 @@ static_resources:
                             prefix: "/monitor/"
                           route:
                             cluster: grafana_service
+                          tracing:
+                            client_sampling:
+                              numerator: 0
+                            random_sampling:
+                              numerator: 0
                         # /api/: 外部直アクセスは遮断を想定
                         - match:
                             prefix: "/api/"
