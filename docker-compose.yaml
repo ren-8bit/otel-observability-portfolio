@@ -18,6 +18,7 @@ services:
     networks:
       - ssl_proxy_net
       - otel_internal_net
+      - otel_internal_maintenance
     logging: *monitored-logging
     depends_on:
       otel-collector:
