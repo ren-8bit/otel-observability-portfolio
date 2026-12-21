@@ -198,9 +198,9 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
-      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "${GRAFANA_AUTH_BASIC_ENABLED:-false}"
       GF_USERS_VIEWERS_CAN_EDIT: "false"
-      GF_EXPLORE_ENABLED: "false"
+      GF_EXPLORE_ENABLED: "${GRAFANA_EXPLORE_ENABLED:-false}"
       GF_UNIFIED_ALERTING_ENABLED: "false"
       GF_ALERTING_ENABLED: "false"
       GF_LIVE_MAX_CONNECTIONS: "0"
@@ -229,7 +229,7 @@ services:
     build:
       context: ./iac/ansible
     container_name: portfolio-grafana-setup
-    profiles: ["once"]
+    profiles: ["boot_at_once"]
     restart: "no"
     command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop"]
     # command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop", "-vv"]

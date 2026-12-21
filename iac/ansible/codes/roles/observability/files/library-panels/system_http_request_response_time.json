@@ -1,0 +1,73 @@
+{
+    "name": "HTTPリクエストの応答時間",
+    "uid": "SystemHttpRequestResponseTimeLibPanel",
+    "kind": 1,
+    "model": {
+        "title": "システム全体 応答500ms以内率",
+        "type": "stat",
+        "description": "システム全体のレイテンシの状況を確認できる。",
+        "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+        },
+        "fieldConfig": {
+            "defaults": {
+                "decimals": 2,
+                "max": 100,
+                "min": 90,
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                        {
+                            "color": "red",
+                            "value": null
+                        },
+                        {
+                            "color": "yellow",
+                            "value": 90
+                        },
+                        {
+                            "color": "green",
+                            "value": 95
+                        }
+                    ]
+                },
+                "unit": "percent"
+            },
+            "overrides": []
+        },
+        "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 8,
+            "y": 3
+        },
+        "id": 10,
+        "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+                "calcs": [
+                    "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+            },
+            "textMode": "value"
+        },
+        "targets": [
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "editorMode": "code",
+                "expr": "clamp(sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix!=\"admin\",le=\"500\"}[$__range])) / sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix!=\"admin\"}[$__range])), 0, 1)* 100",
+                "instant": true,
+                "refId": "A"
+            }
+        ]
+    }
+}
