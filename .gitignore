@@ -1,6 +1,7 @@
 # common
 docker-compose.override.yaml
 .env
+.DS_Store
 !.gitkeep
 
 # Data
