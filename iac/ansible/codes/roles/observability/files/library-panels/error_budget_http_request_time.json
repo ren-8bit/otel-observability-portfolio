@@ -1,0 +1,67 @@
+{
+    "name": "HTTPリクエストのエラーバジェット",
+    "uid": "ErrorBudgetHttpRequestTimeLibPanel",
+    "kind": 1,
+    "model": {
+        "title": "システム全体 エラーバジェット残量",
+        "description": "システムが許容するエラーの残量を確認できる。",
+        "type": "gauge",
+        "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+        },
+        "targets": [
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "editorMode": "code",
+                "expr": "clamp_min(clamp(sum(increase(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=\"ingress_http\",le=\"500\"}[$__range])) / sum(increase(envoy_http_downstream_rq_time_count{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])), 0, 1) - 0.9, 0) / 0.1 * 100",
+                "instant": true,
+                "legendFormat": "エラー許容枠の残量",
+                "refId": "A"
+            }
+        ],
+        "fieldConfig": {
+            "defaults": {
+                "decimals": 1,
+                "max": 100,
+                "min": 0,
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                        {
+                            "color": "red",
+                            "value": null
+                        },
+                        {
+                            "color": "orange",
+                            "value": 20
+                        },
+                        {
+                            "color": "green",
+                            "value": 50
+                        }
+                    ]
+                },
+                "unit": "percent"
+            },
+            "overrides": []
+        },
+        "options": {
+            "minVizHeight": 75,
+            "minVizWidth": 75,
+            "orientation": "auto",
+            "reduceOptions": {
+                "calcs": [
+                    "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+            },
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
+        }
+    }
+}

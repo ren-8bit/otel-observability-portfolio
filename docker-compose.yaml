@@ -219,6 +219,27 @@ services:
         condition: service_started
       tempo:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  grafana-setup:
+    build:
+      context: ./iac/ansible
+    container_name: portfolio-grafana-setup
+    profiles: ["once"]
+    restart: "no"
+    command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop"]
+    # command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop", "-vv"]
+    volumes:
+      - ./iac/ansible/codes:/work:ro
+    networks:
+      - otel_internal_maintenance
+    depends_on:
+      grafana:
+        condition: service_started
 
   synthetic-probe:
     image: curlimages/curl:8.11.1

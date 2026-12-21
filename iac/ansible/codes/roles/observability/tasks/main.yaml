@@ -1,0 +1,21 @@
+---
+- name: Wait for Grafana API to be ready
+  ansible.builtin.uri:
+    url: "http://{{ inventory_hostname }}:3000/monitor/api/health"
+    method: GET
+    status_code: 200
+  register: result
+  until: result.status == 200
+  retries: 5
+  delay: 5
+
+- name: Find library panel JSON files
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/library-panels"
+    patterns: "*.json"
+    recurse: false
+  register: panel_files
+
+- name: Provision library panels via API
+  ansible.builtin.include_tasks: provision_panel.yaml
+  loop: "{{ panel_files.files }}"
