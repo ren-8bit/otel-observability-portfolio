@@ -1,2 +1,7 @@
+# common
 docker-compose.override.yaml
 .env
+!.gitkeep
+
+# Data
+observability/grafana/metrics/*/[!?.]*
