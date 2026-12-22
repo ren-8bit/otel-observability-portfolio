@@ -231,9 +231,9 @@ services:
     container_name: portfolio-grafana-setup
     profiles: ["boot_at_once"]
     restart: "no"
-    command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop"]
-    # command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop", "-vv"]
-    # command: ["ansible-playbook", "delete.yaml", "--inventory", "inventories/develop"]
+    command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/${RUN_ENV:-develop}"]
+    # command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/${RUN_ENV:-develop}", "-vv"]
+    # command: ["ansible-playbook", "delete.yaml", "--inventory", "inventories/${RUN_ENV:-develop}"]
     volumes:
       - ./iac/ansible/codes:/work:ro
     networks:
