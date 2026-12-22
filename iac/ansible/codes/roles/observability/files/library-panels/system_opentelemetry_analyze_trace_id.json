@@ -1,0 +1,27 @@
+{
+    "name": "OpenTelemetryを利用したTraceIDの分析",
+    "uid": "SystemOpenTelemetryAnalyzeTraceId",
+    "kind": 1,
+    "model": {
+        "title": "分散トレース波形 [Trace ID: $trace_id]",
+        "description": "上部の Trace ID 変数、または上表のクリックで選択されたトレースのスパン波形を表示します。上表のクリック後に表示されない場合は、暫くそのままお待ちください。",
+        "type": "traces",
+        "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+        },
+        "fieldConfig":{},
+        "options": {},
+        "targets": [
+            {
+                "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                },
+                "query": "${trace_id}",
+                "queryType": "traceql",
+                "refId": "A"
+            }
+        ]
+    }
+}

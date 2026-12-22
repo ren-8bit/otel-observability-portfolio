@@ -90,72 +90,18 @@
             }
         },
         {
-            "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-            },
-            "description": "サーバ起因エラーの非発生率を確認できる。",
-            "fieldConfig": {
-                "defaults": {
-                    "decimals": 2,
-                    "max": 100,
-                    "min": 95,
-                    "thresholds": {
-                        "mode": "absolute",
-                        "steps": [
-                            {
-                                "color": "red",
-                                "value": null
-                            },
-                            {
-                                "color": "yellow",
-                                "value": 90
-                            },
-                            {
-                                "color": "green",
-                                "value": 95
-                            }
-                        ]
-                    },
-                    "unit": "percent"
-                },
-                "overrides": []
-            },
+            "title": "システム全体のリクエスト成功率",
+            "id": 11,
             "gridPos": {
                 "h": 5,
                 "w": 8,
                 "x": 16,
                 "y": 0
             },
-            "id": 11,
-            "options": {
-                "colorMode": "background",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "reduceOptions": {
-                    "calcs": [
-                        "lastNotNull"
-                    ],
-                    "fields": "",
-                    "values": false
-                },
-                "textMode": "value"
-            },
-            "targets": [
-                {
-                    "datasource": {
-                        "type": "prometheus",
-                        "uid": "prometheus"
-                    },
-                    "editorMode": "code",
-                    "expr": "clamp(sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class!=\"5\"}[$__range])) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or vector(0), 1e-9), 0, 1) * 100",
-                    "instant": true,
-                    "refId": "A"
-                }
-            ],
-            "title": "システム全体のリクエスト成功率",
-            "type": "stat"
+            "libraryPanel": {
+                "name": "HTTPリクエストのHTTPステータス成功率",
+                "uid": "SystemHttpStatusCodeSuccessRate"
+            }
         },
         {
             "title": "システム全体 エラーバジェット残量",

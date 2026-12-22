@@ -1,0 +1,66 @@
+{
+    "name": "HTTPリクエストのHTTPステータス成功率",
+    "uid": "SystemHttpStatusCodeSuccessRate",
+    "kind": 1,
+    "model": {
+        "title": "システム全体のリクエスト成功率",
+        "description": "サーバ起因エラーの非発生率を確認できる。",
+        "type": "stat",
+        "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+        },
+        "fieldConfig": {
+            "defaults": {
+                "decimals": 2,
+                "max": 100,
+                "min": 90,
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                        {
+                            "color": "red",
+                            "value": null
+                        },
+                        {
+                            "color": "yellow",
+                            "value": 90.0
+                        },
+                        {
+                            "color": "green",
+                            "value": 95.0
+                        }
+                    ]
+                },
+                "unit": "percent"
+            },
+            "overrides": []
+        },
+        "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+                "calcs": [
+                    "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+            },
+            "textMode": "value"
+        },
+        "targets": [
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "editorMode": "code",
+                "expr": "clamp(sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class!=\"5\"}[$__range])) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or vector(0), 1e-9), 0, 1) * 100",
+                "instant": true,
+                "refId": "A"
+            }
+        ]
+    }
+}

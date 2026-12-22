@@ -1,0 +1,33 @@
+{
+    "name": "HTTPリクエストの流れ",
+    "uid": "SystemHttpRequestServiceMap",
+    "kind": 1,
+    "model": {
+        "title": "サービスグラフ",
+        "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係を表示します。",
+        "type": "nodeGraph",
+        "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+        },
+        "targets": [
+            {
+                "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                },
+                "queryType": "serviceMap",
+                "refId": "A",
+                "serviceMapQuery": ""
+            }
+        ],
+        "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+        },
+        "options": {
+            "edges": {},
+            "nodes": {}
+        }
+    }
+}

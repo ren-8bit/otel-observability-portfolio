@@ -90,72 +90,18 @@
       }
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "サーバ起因エラーの非発生率を確認できる。",
-      "fieldConfig": {
-        "defaults": {
-          "decimals": 2,
-          "max": 100,
-          "min": 90,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 90.0
-              },
-              {
-                "color": "green",
-                "value": 95.0
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
+      "title": "システム全体のリクエスト成功率",
+      "id": 11,
       "gridPos": {
         "h": 5,
         "w": 8,
         "x": 16,
         "y": 3
       },
-      "id": 11,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "clamp(sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class!=\"5\"}[$__range])) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or vector(0), 1e-9), 0, 1) * 100",
-          "instant": true,
-          "refId": "A"
-        }
-      ],
-      "title": "システム全体のリクエスト成功率",
-      "type": "stat"
+      "libraryPanel": {
+        "name": "HTTPリクエストのHTTPステータス成功率",
+        "uid": "SystemHttpStatusCodeSuccessRate"
+      }
     },
     {
       "title": "システム全体 エラーバジェット残量",
@@ -172,207 +118,74 @@
       }
     },
     {
+      "title": "",
+      "id": 1,
       "gridPos": {
         "h": 3,
         "w": 24,
         "x": 0,
         "y": 0
       },
-      "id": 1,
-      "options": {
-        "code": {
-          "language": "plaintext",
-          "showLineNumbers": false,
-          "showMiniMap": false
-        },
-        "content": "### OpenTelemetry 稼働可視化ダッシュボード\n- **分散トレース確認:** 左下の「直近の分散トレース一覧」で `Trace ID` をクリック（またはジッター検証画面から遷移）すると、右隣に処理時間内訳が表示されます。\n- **プライバシー保護・省リソース監視:** 下段の稼働ログは OpenTelemetry Collector で **自動置換** しており、コンテナ負荷は  `docker_stats` レシーバで収集しています。",
-        "mode": "markdown"
-      },
-      "title": "",
-      "transparent": true,
-      "type": "text"
+      "libraryPanel": {
+        "name": "Grafanaダッシュボードの案内文001",
+        "uid": "GrafanaIntroductionTextOfTopPage0001"
+      }
     },
     {
-      "datasource": {
-        "type": "tempo",
-        "uid": "tempo"
-      },
-      "description": "OpenTelemetryのスパン情報から自動生成されたサービス間の依存関係を表示します。",
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
+      "title": "サービスグラフ",
+      "id": 7,
       "gridPos": {
         "h": 11,
         "w": 24,
         "x": 10,
         "y": 8
       },
-      "id": 7,
-      "options": {
-        "edges": {},
-        "nodes": {}
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "tempo",
-            "uid": "tempo"
-          },
-          "queryType": "serviceMap",
-          "refId": "A",
-          "serviceMapQuery": ""
-        }
-      ],
-      "title": "サービスグラフ",
-      "type": "nodeGraph"
+      "libraryPanel": {
+        "name": "HTTPリクエストの流れ",
+        "uid": "SystemHttpRequestServiceMap"
+      }
     },
     {
-      "datasource": {
-        "type": "tempo",
-        "uid": "tempo"
-      },
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "traceID"
-            },
-            "properties": [
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "targetBlank": false,
-                    "title": "このトレース波形を右パネルで表示",
-                    "url": "/monitor/d/otel-portfolio/portfolio-overview?var-trace_id=${__value.raw}"
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
+      "title": "直近の分散トレース一覧",
+      "id": 2,
       "gridPos": {
-        "h": 11,
-        "w": 10,
+        "h": 6,
+        "w": 24,
         "x": 0,
         "y": 14
       },
-      "id": 2,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
-        "showHeader": true
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "tempo",
-            "uid": "tempo"
-          },
-          "filters": [],
-          "limit": 20,
-          "query": "{ duration > 0ms }",
-          "queryType": "traceqlSearch",
-          "refId": "A",
-          "tableType": "traces"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "convertFieldType",
-          "options": {
-            "conversions": [
-              {
-                "destinationType": "string",
-                "targetField": "traceID"
-              },
-              {
-                "destinationType": "string",
-                "targetField": "spanID"
-              }
-            ],
-            "fields": {}
-          }
-        }
-      ],
-      "title": "直近の分散トレース一覧",
-      "type": "table"
+      "libraryPanel": {
+        "name": "OpenTelemetryを利用したTraceIDの一覧化",
+        "uid": "SystemOpenTelemetryListTraceId"
+      }
     },
     {
-      "datasource": {
-        "type": "tempo",
-        "uid": "tempo"
-      },
-      "description": "上部の Trace ID 変数、または左表のクリックで選択されたトレースのスパン波形を表示します。左表のクリック後に表示されない場合は、暫くそのままお待ちください。",
-      "gridPos": {
-        "h": 11,
-        "w": 14,
-        "x": 10,
-        "y": 14
-      },
-      "id": 3,
-      "options": {},
-      "targets": [
-        {
-          "datasource": {
-            "type": "tempo",
-            "uid": "tempo"
-          },
-          "query": "${trace_id}",
-          "queryType": "traceql",
-          "refId": "A"
-        }
-      ],
       "title": "分散トレース波形 [Trace ID: $trace_id]",
-      "type": "traces"
+      "id": 3,
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "libraryPanel": {
+        "name": "OpenTelemetryを利用したTraceIDの分析",
+        "uid": "SystemOpenTelemetryAnalyzeTraceId"
+      }
     },
     {
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
+      "title": "稼働ログ",
+      "id": 6,
       "gridPos": {
         "h": 11,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 30
       },
-      "id": 6,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": false,
-        "showCommonLabels": false,
-        "showLabels": true,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "editorMode": "code",
-          "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
-          "queryType": "range",
-          "refId": "A"
-        }
-      ],
-      "title": "稼働ログ",
-      "type": "logs"
+      "libraryPanel": {
+        "name": "コンテナのアプリケーションログの可視化",
+        "uid": "SystemContainerListApplicationLog"
+      }
     }
   ],
   "refresh": "10s",
