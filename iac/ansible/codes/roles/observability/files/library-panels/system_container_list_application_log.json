@@ -1,0 +1,37 @@
+{
+    "name": "コンテナのアプリケーションログの可視化",
+    "uid": "SystemContainerListApplicationLog",
+    "kind": 1,
+    "model": {
+        "title": "稼働ログ",
+        "description": "",
+        "type": "logs",
+        "datasource": {
+            "type": "loki",
+            "uid": "loki"
+        },
+        "fieldConfig":{},
+        "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+        },
+        "targets": [
+            {
+                "datasource": {
+                    "type": "loki",
+                    "uid": "loki"
+                },
+                "editorMode": "code",
+                "expr": "{service_name=~\"$service\"} |= \"$log_keyword\"",
+                "queryType": "range",
+                "refId": "A"
+            }
+        ]
+    }
+}

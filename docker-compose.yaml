@@ -198,9 +198,9 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
-      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "${GRAFANA_AUTH_BASIC_ENABLED:-false}"
       GF_USERS_VIEWERS_CAN_EDIT: "false"
-      GF_EXPLORE_ENABLED: "false"
+      GF_EXPLORE_ENABLED: "${GRAFANA_EXPLORE_ENABLED:-false}"
       GF_UNIFIED_ALERTING_ENABLED: "false"
       GF_ALERTING_ENABLED: "false"
       GF_LIVE_MAX_CONNECTIONS: "0"
@@ -219,6 +219,28 @@ services:
         condition: service_started
       tempo:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  grafana-setup:
+    build:
+      context: ./iac/ansible
+    container_name: portfolio-grafana-setup
+    profiles: ["boot_at_once"]
+    restart: "no"
+    command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/${RUN_ENV:-develop}"]
+    # command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/${RUN_ENV:-develop}", "-vv"]
+    # command: ["ansible-playbook", "delete.yaml", "--inventory", "inventories/${RUN_ENV:-develop}"]
+    volumes:
+      - ./iac/ansible/codes:/work:ro
+    networks:
+      - otel_internal_maintenance
+    depends_on:
+      grafana:
+        condition: service_started
 
   synthetic-probe:
     image: curlimages/curl:8.11.1
@@ -230,7 +252,7 @@ services:
     mem_limit: 32m
     environment:
       TZ: Asia/Tokyo
-      INTERVAL_SEC: "45"
+      INTERVAL_SEC: "120"
       CURL_MAX_TIME: "5"
       DEBUG_MODE: "true"
       ENVOY_DIRECT_URL: "http://envoy:9901/ready"

@@ -1,0 +1,37 @@
+---
+- name: Wait for Grafana API to be ready
+  ansible.builtin.uri:
+    url: "http://{{ inventory_hostname }}:3000/monitor/api/health"
+    method: GET
+    status_code: 200
+  register: result
+  until: result.status == 200
+  retries: 5
+  delay: 5
+
+- name: エラー記録用リストの初期化
+  ansible.builtin.set_fact:
+    failed_files: []
+
+- name: Find library panel JSON files
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/library-panels"
+    patterns: "*.json"
+    recurse: false
+  register: panel_files
+
+- name: Provision library panels via API
+  ansible.builtin.include_tasks: provision_panel.yaml
+  loop: "{{ panel_files.files }}"
+
+- name: エラー時の処理
+  block:
+    - name: "エラーが起きたファイル情報の表示"
+      ansible.builtin.debug:
+        msg:
+          - "以下のライブラリパネルで処理が失敗しました:"
+          - "{{ failed_files | map(attribute='item.name') }}"
+
+    - ansible.builtin.fail:
+        msg: "エラーが発生したため停止しました"
+  when: failed_files | length > 0

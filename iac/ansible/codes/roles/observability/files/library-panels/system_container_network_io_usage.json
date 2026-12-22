@@ -1,0 +1,81 @@
+{
+	"name": "コンテナ上のNetwork I/Oのスループットを表示",
+	"uid": "SystemContainerNetworkIoUsage",
+	"kind": 1,
+	"model": {
+		"title": "コンテナ別 Network I/O（＋: 受信 RX / －: 送信 TX）",
+		"description": "コンテナ別のネットワークスループットです。Y軸の上側（＋）が受信（RX）、下側（－）が送信（TX）を表します。",
+		"type": "timeseries",
+		"datasource": {
+			"type": "prometheus",
+			"uid": "prometheus"
+		},
+		"fieldConfig": {
+			"defaults": {
+				"color": {
+					"mode": "palette-classic"
+				},
+				"custom": {
+					"drawStyle": "line",
+					"fillOpacity": 15,
+					"lineWidth": 2,
+					"showPoints": "never"
+				},
+				"unit": "Bps"
+			},
+			"overrides": [
+				{
+					"matcher": {
+						"id": "byFrameRefID",
+						"options": "TX"
+					},
+					"properties": [
+						{
+							"id": "custom.transform",
+							"value": "negative-Y"
+						}
+					]
+				}
+			]
+		},
+		"options": {
+			"legend": {
+				"calcs": [
+					"lastNotNull",
+					"max"
+				],
+				"displayMode": "table",
+				"placement": "bottom",
+				"showLegend": true
+			},
+			"tooltip": {
+				"mode": "multi",
+				"sort": "desc"
+			}
+		},
+		"targets": [
+			{
+				"datasource": {
+					"type": "prometheus",
+					"uid": "prometheus"
+				},
+				"editorMode": "code",
+				"expr": "sum by (container_name) (rate({__name__=~\"container_network_io_usage_rx_bytes(_total)?\",container_name=~\"portfolio-.*\"}[1m]))",
+				"legendFormat": "{{container_name}} (RX 受信)",
+				"range": true,
+				"refId": "RX"
+			},
+			{
+				"datasource": {
+					"type": "prometheus",
+					"uid": "prometheus"
+				},
+				"editorMode": "code",
+				"expr": "sum by (container_name) (rate({__name__=~\"container_network_io_usage_tx_bytes(_total)?\",container_name=~\"portfolio-.*\"}[1m]))",
+				"legendFormat": "{{container_name}} (TX 送信)",
+				"range": true,
+				"refId": "TX"
+			}
+		]
+	}
+}

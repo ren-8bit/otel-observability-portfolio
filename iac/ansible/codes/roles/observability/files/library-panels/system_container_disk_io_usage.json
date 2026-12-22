@@ -1,0 +1,92 @@
+{
+	"name": "コンテナ上のDisk I/Oのスループットを表示",
+	"uid": "SystemContainerDiskIoUsage",
+	"kind": 1,
+	"model": {
+		"title": "コンテナ別 Disk I/O（＋: 読込 Read / －: 書込 Write）",
+		"description": "コンテナ別のブロックデバイス読み書きスループットです。Y軸の上側（＋）が読込（Read）、下側（－）が書込（Write）を表します。",
+		"type": "timeseries",
+		"datasource": {
+			"type": "prometheus",
+			"uid": "prometheus"
+		},
+		"fieldConfig": {
+			"defaults": {
+				"color": {
+					"mode": "palette-classic"
+				},
+				"custom": {
+					"drawStyle": "line",
+					"fillOpacity": 15,
+					"lineWidth": 2,
+					"showPoints": "never",
+					"stacking": {
+						"mode": "normal",
+						"group": "Read"
+					}
+				},
+				"unit": "Bps"
+			},
+			"overrides": [
+				{
+					"matcher": {
+						"id": "byFrameRefID",
+						"options": "Write"
+					},
+					"properties": [
+						{
+							"id": "custom.transform",
+							"value": "negative-Y"
+						},
+						{
+							"id": "custom.stacking",
+							"value": {
+								"mode": "normal",
+								"group": "Read"
+							}
+						}
+					]
+				}
+			]
+		},
+		"options": {
+			"legend": {
+				"calcs": [
+					"lastNotNull",
+					"max"
+				],
+				"displayMode": "table",
+				"placement": "bottom",
+				"showLegend": true
+			},
+			"tooltip": {
+				"mode": "multi",
+				"sort": "desc"
+			}
+		},
+		"targets": [
+			{
+				"datasource": {
+					"type": "prometheus",
+					"uid": "prometheus"
+				},
+				"editorMode": "code",
+				"expr": "sum by (container_name) (rate({__name__=~\"container_blockio_io_service_bytes_recursive(_bytes)?(_total)?\",container_name=~\"portfolio-.*\",operation=~\"[rR]ead\"}[1m]))",
+				"legendFormat": "{{container_name}} (Read 読込)",
+				"range": true,
+				"refId": "Read"
+			},
+			{
+				"datasource": {
+					"type": "prometheus",
+					"uid": "prometheus"
+				},
+				"editorMode": "code",
+				"expr": "sum by (container_name) (rate({__name__=~\"container_blockio_io_service_bytes_recursive(_bytes)?(_total)?\",container_name=~\"portfolio-.*\",operation=~\"[wW]rite\"}[1m]))",
+				"legendFormat": "{{container_name}} (Write 書込)",
+				"range": true,
+				"refId": "Write"
+			}
+		]
+	}
+}

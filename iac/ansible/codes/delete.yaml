@@ -1,0 +1,31 @@
+---
+- name: Grafanaの情報削除
+  hosts: all
+  connection: local
+  gather_facts: false
+  vars:
+    GRAFANA_LOGIN_USER_NAME: "{{ lookup('env', 'GRAFANA_LOGIN_USER_NAME') | default('admin', true) | ansible.builtin.register_secret }}"
+    GRAFANA_LOGIN_PASSWORD: "{{ lookup('env', 'GRAFANA_LOGIN_USER_NAME') | default('admin', true) | ansible.builtin.register_secret }}"
+    # 消したいUIDを記載する
+    delete_info:
+      - "ErrorBudgetHttpRequestTimeLibPanel"
+  tasks:
+    - name: エラー記録用リストの初期化
+      ansible.builtin.set_fact:
+        failed_info: []
+
+    - name: Wait for Grafana API to be ready
+      ansible.builtin.uri:
+        url: "http://{{ inventory_hostname }}:3000/monitor/api/health"
+        method: GET
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 5
+      delay: 5
+
+    - ansible.builtin.include_role:
+        name: observability
+        tasks_from: delete_panel
+      loop: "{{ delete_info }}"
+      

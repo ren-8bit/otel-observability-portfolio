@@ -1,0 +1,62 @@
+{
+	"name": "コンテナ上のMemory使用率を表示",
+	"uid": "SystemContainerMemUsage",
+	"kind": 1,
+	"model": {
+		"title": "コンテナ別 メモリ使用量",
+		"description": "",
+		"type": "timeseries",
+		"datasource": {
+			"type": "prometheus",
+			"uid": "prometheus"
+		},
+		"fieldConfig": {
+			"defaults": {
+				"color": {
+					"mode": "palette-classic"
+				},
+				"custom": {
+					"drawStyle": "line",
+					"fillOpacity": 12,
+					"lineWidth": 2,
+					"showPoints": "never",
+					"stacking": {
+						"mode": "normal",
+						"group": "A"
+					}
+				},
+				"min": 0,
+				"unit": "bytes"
+			},
+			"overrides": []
+		},
+		"options": {
+			"legend": {
+				"calcs": [
+					"lastNotNull",
+					"max"
+				],
+				"displayMode": "table",
+				"placement": "bottom",
+				"showLegend": true
+			},
+			"tooltip": {
+				"mode": "multi",
+				"sort": "desc"
+			}
+		},
+		"targets": [
+			{
+				"datasource": {
+					"type": "prometheus",
+					"uid": "prometheus"
+				},
+				"editorMode": "code",
+				"expr": "sum by (container_name) (container_memory_usage_total_bytes{container_name=~\"portfolio-.*\"} or container_memory_usage_total{container_name=~\"portfolio-.*\"})",
+				"legendFormat": "{{container_name}}",
+				"range": true,
+				"refId": "A"
+			}
+		]
+	}
+}

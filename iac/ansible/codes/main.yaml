@@ -1,0 +1,10 @@
+---
+- name: Grafanaのセットアップ
+  hosts: all
+  connection: local
+  gather_facts: false
+  roles:
+    - observability
+  vars:
+    GRAFANA_LOGIN_USER_NAME: "{{ lookup('env', 'GRAFANA_LOGIN_USER_NAME') | default('admin', true) | ansible.builtin.register_secret }}"
+    GRAFANA_LOGIN_PASSWORD: "{{ lookup('env', 'GRAFANA_LOGIN_USER_NAME') | default('admin', true) | ansible.builtin.register_secret }}"

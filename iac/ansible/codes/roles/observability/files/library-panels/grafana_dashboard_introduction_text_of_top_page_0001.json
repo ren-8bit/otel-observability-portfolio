@@ -1,0 +1,20 @@
+{
+    "name": "Grafanaダッシュボードの案内文001",
+    "uid": "GrafanaIntroductionTextOfTopPage0001",
+    "kind": 1,
+    "model": {
+        "title": "",
+        "description": "",
+        "transparent": true,
+        "type": "text",
+        "options": {
+            "code": {
+                "language": "plaintext",
+                "showLineNumbers": false,
+                "showMiniMap": false
+            },
+            "content": "### OpenTelemetry 稼働可視化ダッシュボード\n- **分散トレース確認:** 左下の「直近の分散トレース一覧」で `Trace ID` をクリック（またはジッター検証画面から遷移）すると、右隣に処理時間内訳が表示されます。\n- **プライバシー保護・省リソース監視:** 下段の稼働ログは OpenTelemetry Collector で **自動置換** しており、コンテナ負荷は  `docker_stats` レシーバで収集しています。",
+            "mode": "markdown"
+        }
+    }
+}

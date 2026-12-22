@@ -1,0 +1,81 @@
+{
+    "name": "OpenTelemetryを利用したTraceIDの一覧化",
+    "uid": "SystemOpenTelemetryListTraceId",
+    "kind": 1,
+    "model": {
+        "title": "直近の分散トレース一覧",
+        "description": "",
+        "type": "table",
+        "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+        },
+        "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+                {
+                    "matcher": {
+                        "id": "byName",
+                        "options": "traceID"
+                    },
+                    "properties": [
+                        {
+                            "id": "links",
+                            "value": [
+                                {
+                                    "targetBlank": false,
+                                    "title": "このトレース波形を下パネルで表示",
+                                    "url": "/monitor/d/otel-portfolio/portfolio-overview?var-trace_id=${__value.raw}"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "options": {
+            "cellHeight": "sm",
+            "footer": {
+                "countRows": false,
+                "fields": "",
+                "reducer": [
+                    "sum"
+                ],
+                "show": false
+            },
+            "showHeader": true
+        },
+        "targets": [
+            {
+                "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                },
+                "filters": [],
+                "limit": 20,
+                "query": "{ duration > 0ms }",
+                "queryType": "traceqlSearch",
+                "refId": "A",
+                "tableType": "traces"
+            }
+        ],
+        "transformations": [
+            {
+                "id": "convertFieldType",
+                "options": {
+                    "conversions": [
+                        {
+                            "destinationType": "string",
+                            "targetField": "traceID"
+                        },
+                        {
+                            "destinationType": "string",
+                            "targetField": "spanID"
+                        }
+                    ],
+                    "fields": {}
+                }
+            }
+        ]
+    }
+}
