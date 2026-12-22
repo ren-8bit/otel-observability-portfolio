@@ -1,36 +1,49 @@
 ---
-- name: Read panel JSON
-  ansible.builtin.set_fact:
-    panel_data: "{{ lookup('file', item.path) | from_json }}"
+- name: "Add or modify library panels"
+  block:
+  - name: Read panel JSON
+    ansible.builtin.set_fact:
+      panel_data: "{{ lookup('file', item.path) | from_json }}"
 
-- name: Check if library panel exists
-  ansible.builtin.uri:
-    url: "http://{{ inventory_hostname }}:3000/monitor/api/library-elements/{{ panel_data.uid }}"
-    method: GET
-    user: "{{ GRAFANA_LOGIN_USER_NAME }}"
-    password: "{{GRAFANA_LOGIN_PASSWORD}}"
-    force_basic_auth: true
-    status_code: [200, 404]
-  register: existing_panel
+  - name: Check if library panel exists
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:3000/monitor/api/library-elements/{{ panel_data.uid }}"
+      method: GET
+      user: "{{ GRAFANA_LOGIN_USER_NAME }}"
+      password: "{{GRAFANA_LOGIN_PASSWORD}}"
+      force_basic_auth: true
+      status_code: [200, 404]
+    register: existing_panel
 
-- name: Create library panel
-  ansible.builtin.uri:
-    url: "http://{{ inventory_hostname }}:3000/monitor/api/library-elements"
-    method: POST
-    user: "{{ GRAFANA_LOGIN_USER_NAME }}"
-    password: "{{GRAFANA_LOGIN_PASSWORD}}"
-    force_basic_auth: true
-    body_format: json
-    body: "{{ panel_data }}"
-  when: existing_panel.status == 404
+  - name: Create library panel
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:3000/monitor/api/library-elements"
+      method: POST
+      user: "{{ GRAFANA_LOGIN_USER_NAME }}"
+      password: "{{GRAFANA_LOGIN_PASSWORD}}"
+      force_basic_auth: true
+      body_format: json
+      body: "{{ panel_data }}"
+    when: existing_panel.status == 404
 
-- name: Update library panel
-  ansible.builtin.uri:
-    url: "http://{{ inventory_hostname }}:3000/api/library-elements/{{ panel_data.uid }}"
-    method: PATCH
-    user: "{{ GRAFANA_LOGIN_USER_NAME }}"
-    password: "{{GRAFANA_LOGIN_PASSWORD}}"
-    force_basic_auth: true
-    body_format: json
-    body: "{{ panel_data | combine({'version': existing_panel.json.result.version}) }}"
-  when: existing_panel.status == 200
+  - name: Update library panel
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:3000/api/library-elements/{{ panel_data.uid }}"
+      method: PATCH
+      user: "{{ GRAFANA_LOGIN_USER_NAME }}"
+      password: "{{GRAFANA_LOGIN_PASSWORD}}"
+      force_basic_auth: true
+      body_format: json
+      body: "{{ panel_data | combine({'version': existing_panel.json.result.version}) }}"
+    when: existing_panel.status == 200
+  rescue:
+    - name: 失敗した詳細情報をリストに追記
+      ansible.builtin.set_fact:
+        failed_files: >-
+          {{
+            failed_files + [{
+              'item': { 'name': panel_data.name, 'uid': panel_data.uid },
+              'task': ansible_failed_task.name,
+              'reason': ansible_failed_result.msg | default(ansible_failed_result.stderr | default('Unknown error'))
+            }]
+          }}
