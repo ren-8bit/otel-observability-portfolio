@@ -1,0 +1,99 @@
+{
+  "name": "[コンテナ] HTTPリクエストのHTTPステータス成功率",
+  "uid": "SystemHttpStatusCodeSuccessRateContainer",
+  "kind": 1,
+  "model": {
+    "title": "コンテナ別 リクエスト成功率",
+    "description": "コンテナ個別のリクエスト成功率を確認できる。",
+    "type": "bargauge",
+    "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+    },
+    "fieldConfig": {
+      "defaults": {
+        "decimals": 2,
+        "max": 100,
+        "min": 0,
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "color": "red",
+              "value": null
+            },
+            {
+              "color": "yellow",
+              "value": 90
+            },
+            {
+              "color": "green",
+              "value": 95
+            }
+          ]
+        },
+        "unit": "percent"
+      },
+      "overrides": []
+    },
+    "options": {
+      "displayMode": "lcd",
+      "maxVizHeight": 300,
+      "minVizHeight": 16,
+      "minVizWidth": 8,
+      "namePlacement": "left",
+      "orientation": "horizontal",
+      "reduceOptions": {
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": "",
+        "values": false
+      },
+      "showUnfilled": true,
+      "valueMode": "color"
+    },
+    "targets": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "expr": "100 * (1 - (sum(increase(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=\"ingress_http\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_http_downstream_rq_completed{envoy_http_conn_manager_prefix=\"ingress_http\"}[$__range])) or on() vector(0), 1e-9))",
+        "instant": true,
+        "legendFormat": "portfolio-envoy",
+        "refId": "A"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "expr": "100 * (1 - (sum(increase(envoy_cluster_upstream_rq_xx{envoy_cluster_name=\"frontend_service\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_cluster_upstream_rq_completed{envoy_cluster_name=\"frontend_service\"}[$__range])) or on() vector(0), 1e-9))",
+        "instant": true,
+        "legendFormat": "portfolio-frontend",
+        "refId": "B"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "expr": "100 * (1 - (sum(increase(envoy_cluster_upstream_rq_xx{envoy_cluster_name=\"backend_service\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_cluster_upstream_rq_completed{envoy_cluster_name=\"backend_service\"}[$__range])) or on() vector(0), 1e-9))",
+        "instant": true,
+        "legendFormat": "portfolio-backend",
+        "refId": "C"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "expr": "100 * (1 - (sum(increase(envoy_cluster_upstream_rq_xx{envoy_cluster_name=\"grafana_service\",envoy_response_code_class=\"5\"}[$__range])) or on() vector(0)) / clamp_min(sum(increase(envoy_cluster_upstream_rq_completed{envoy_cluster_name=\"grafana_service\"}[$__range])) or on() vector(0), 1e-9))",
+        "instant": true,
+        "legendFormat": "portfolio-grafana",
+        "refId": "D"
+      }
+    ]
+  }
+}
