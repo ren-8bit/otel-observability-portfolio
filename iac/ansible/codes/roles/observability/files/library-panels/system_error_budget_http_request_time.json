@@ -1,6 +1,6 @@
 {
 	"name": "HTTPリクエストのエラーバジェット",
-	"uid": "ErrorBudgetHttpRequestTimeLibPanel",
+	"uid": "SystemErrorBudgetHttpRequestTime",
 	"kind": 1,
 	"model": {
 		"title": "システム全体 エラーバジェット残量",

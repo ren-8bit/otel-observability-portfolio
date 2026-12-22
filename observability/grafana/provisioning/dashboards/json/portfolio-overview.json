@@ -114,7 +114,7 @@
       },
       "libraryPanel": {
         "name": "HTTPリクエストのエラーバジェット",
-        "uid": "ErrorBudgetHttpRequestTimeLibPanel"
+        "uid": "SystemErrorBudgetHttpRequestTime"
       }
     },
     {

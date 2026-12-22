@@ -1,0 +1,34 @@
+---
+- name: "Delete library panels"
+  block:
+  - name: Check if library panel exists
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:3000/monitor/api/library-elements/{{ item }}"
+      method: DELETE
+      user: "{{ GRAFANA_LOGIN_USER_NAME }}"
+      password: "{{GRAFANA_LOGIN_PASSWORD}}"
+      force_basic_auth: true
+
+  rescue:
+    - name: 失敗した詳細情報をリストに追記
+      ansible.builtin.set_fact:
+        failed_files: >-
+          {{
+            failed_info + [{
+              'item': item,
+              'task': ansible_failed_task.name,
+              'reason': ansible_failed_result.msg | default(ansible_failed_result.stderr | default('Unknown error'))
+            }]
+          }}
+
+- name: エラー時の処理
+  block:
+    - name: "エラーが起きた情報の表示"
+      ansible.builtin.debug:
+        msg:
+          - "以下のライブラリパネルで処理が失敗しました:"
+          - "{{ failed_info | map(attribute='item') }}"
+
+    - ansible.builtin.fail:
+        msg: "エラーが発生したため停止しました"
+  when: failed_info | length > 0

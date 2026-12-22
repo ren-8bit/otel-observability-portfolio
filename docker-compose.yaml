@@ -233,6 +233,7 @@ services:
     restart: "no"
     command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop"]
     # command: ["ansible-playbook", "main.yaml", "--inventory", "inventories/develop", "-vv"]
+    # command: ["ansible-playbook", "delete.yaml", "--inventory", "inventories/develop"]
     volumes:
       - ./iac/ansible/codes:/work:ro
     networks:
