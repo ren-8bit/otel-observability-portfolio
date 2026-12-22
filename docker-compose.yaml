@@ -251,7 +251,7 @@ services:
     mem_limit: 32m
     environment:
       TZ: Asia/Tokyo
-      INTERVAL_SEC: "45"
+      INTERVAL_SEC: "120"
       CURL_MAX_TIME: "5"
       DEBUG_MODE: "true"
       ENVOY_DIRECT_URL: "http://envoy:9901/ready"
