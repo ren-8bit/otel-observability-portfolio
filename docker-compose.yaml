@@ -17,8 +17,8 @@ services:
       - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
     networks:
       - ssl_proxy_net
-      - otel_internal_net
-      - otel_internal_maintenance
+      - net
+      - maintenance
     logging: *monitored-logging
     depends_on:
       otel-collector:
@@ -39,7 +39,7 @@ services:
     environment:
       TZ: Asia/Tokyo
     networks:
-      - otel_internal_net
+      - net
     logging: *monitored-logging
     depends_on:
       otel-collector:
@@ -64,8 +64,8 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
       OTEL_SERVICE_NAME: "portfolio-backend"
     networks:
-      - otel_internal_net
-      - otel_internal_db
+      - net
+      - db
     logging: *monitored-logging
     depends_on:
       db:
@@ -106,7 +106,7 @@ services:
       - pg_data:/var/lib/postgresql/data
       - ./app/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
-      - otel_internal_db
+      - db
     logging: *monitored-logging
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h db || exit 1"]
@@ -130,8 +130,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
     networks:
-      - otel_internal_net
-      - otel_internal_maintenance
+      - net
+      - maintenance
 
   prometheus:
     image: prom/prometheus:v2.54.1
@@ -150,7 +150,7 @@ services:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prom_data:/prometheus
     networks:
-      - otel_internal_maintenance
+      - maintenance
     logging: *monitored-logging
 
   loki:
@@ -166,7 +166,7 @@ services:
       - ./observability/loki-config.yaml:/etc/loki/local-config.yaml:ro
       - loki_data:/loki
     networks:
-      - otel_internal_maintenance
+      - maintenance
 
   tempo:
     image: grafana/tempo:2.6.1
@@ -181,7 +181,7 @@ services:
       - ./observability/tempo-config.yaml:/etc/tempo.yaml:ro
       - tempo_data:/var/tempo
     networks:
-      - otel_internal_maintenance
+      - maintenance
 
   grafana:
     image: grafana/grafana-oss:11.3.0
@@ -210,8 +210,8 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana_data:/var/lib/grafana
     networks:
-      - otel_internal_net
-      - otel_internal_maintenance
+      - net
+      - maintenance
     depends_on:
       prometheus:
         condition: service_started
@@ -237,7 +237,7 @@ services:
     volumes:
       - ./iac/ansible/codes:/work:ro
     networks:
-      - otel_internal_maintenance
+      - maintenance
     depends_on:
       grafana:
         condition: service_started
@@ -265,7 +265,7 @@ services:
       - ./observability/synthetic-probe/probe.sh:/usr/local/bin/probe.sh:ro
     entrypoint: ["/bin/sh", "/usr/local/bin/probe.sh"]
     networks:
-      - otel_internal_net
+      - net
     logging: *monitored-logging
     depends_on:
       - envoy
@@ -273,11 +273,14 @@ services:
 networks:
   ssl_proxy_net:
     external: true
-  otel_internal_net:
+  net:
+    name: otel_internal_net
     driver: bridge
-  otel_internal_db:
+  db:
+    name: otel_internal_db
     driver: bridge
-  otel_internal_maintenance:
+  maintenance:
+    name: otel_internal_maintenance
     driver: bridge
 
 volumes:
