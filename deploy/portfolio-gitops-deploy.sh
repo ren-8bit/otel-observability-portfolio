@@ -148,7 +148,7 @@ UNHEALTHY=0
 for cid in $("${COMPOSE_CMD[@]}" ps -a -q); do
   cname=$(docker inspect --format '{{.Name}}' "${cid}" | sed 's#^/##')
   cstate=$(docker inspect --format '{{.State.Status}}' "${cid}")
-  if [ "${cstate}" != "running" ]; then
+  if [ "${cstate}" != "running" ] && [ "${cname}" != "portfolio-grafana-setup" ] ; then
     log "ERROR: コンテナ ${cname} が異常状態です (status=${cstate})"
     UNHEALTHY=1
   fi
