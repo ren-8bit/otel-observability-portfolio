@@ -2,6 +2,7 @@ x-ollama-image: &ollama-configration
   image: ollama/ollama:0.40.25
   environment:
     AIOPS_MODEL: "${AIOPS_MODEL:-gemma4:e4b}"
+    AIOPS_ACTIVE_MODEL: "${AIOPS_ACTIVE_MODEL:-gemma4:e4b}"
     AIOPS_CUSTOM_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4-loopdev}"
 
 x-aiops-ctx: &aiops-ctxs
