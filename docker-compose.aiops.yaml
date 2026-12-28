@@ -6,16 +6,17 @@ x-ollama-image: &ollama-configration
     AIOPS_CUSTOM_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4-loopdev}"
 
 x-aiops-ctx: &aiops-ctxs
-    AIOPS_NUM_CTX: "${AIOPS_NUM_CTX:-32768}"
+    AIOPS_NUM_CTX: "${AIOPS_NUM_CTX:-131072}"
 
 services:
   ai-dev:
     build:
-      context: ./aiops
+      context: ./aiops/claude/
     container_name: portfolio-ai-dev
     working_dir: /workspace
     tty: true
     environment:
+      <<: *aiops-ctxs
       ANTHROPIC_BASE_URL: "${ANTHROPIC_BASE_URL:-http://ollama:11434}"
       ANTHROPIC_AUTH_TOKEN: "ollama"
       ANTHROPIC_API_KEY: "ollama"
@@ -23,6 +24,9 @@ services:
       AIOPS_ACTIVE_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4:e4b}"
     networks:
       - inet
+      - otel_internal_net
+      - otel_internal_db
+      - otel_internal_maintenance
     volumes:
       - ./:/workspace
       - claude_state:/root/.claude

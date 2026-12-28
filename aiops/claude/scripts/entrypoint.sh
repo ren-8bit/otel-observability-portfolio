@@ -14,6 +14,9 @@ mkdir -p "${CLAUDE_CFG_ROOT_DIR}"
 if [ ! -f "${CLAUDE_CFG_ROOT_DIR}/settings.json" ]; then
   cat << __EOF__ > "${CLAUDE_CFG_ROOT_DIR}/settings.json"
 {
+  "env": {
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "${AIOPS_NUM_CTX}"
+  },
   "permissions": {
     "allow": [
       "Read",
