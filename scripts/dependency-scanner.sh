@@ -3,20 +3,15 @@
 # dependency-scanner.sh
 # Searches the codebase for Dockerfile images, versions, and dependency packages.
 # NOTE: This script assumes standard file locations (package.json in app/frontend/, go.mod in app/backend/).
-IS_HUMAN_READABLE="false"
-FILE_EXTENTIONS=".csv"
-if [[[ "$@" != ""  ]]] && [[ "$1" == -h ]]; then
-	IS_HUMAN_READABLE="true"
-	FILE_EXTENTIONS=".txt"
-fi
+FILE_EXTENTIONS=".txt"
 
 export GIT_ROOT_DIR="$(git rev-parse --show-toplevel)"
 export DOC_TOP_DIR="$(git rev-parse --show-toplevel)/docs/dependency/"
 readonly ENVIRONMENT_FILE="$(git rev-parse --show-toplevel)/.env.aiops.example"
 readonly FRONTEND_PACKAGE_FILE_NAME="package-lock.json"
 readonly FILE_NAME_OF_DOCKERFILE_DEPENDECIES="${DOC_TOP_DIR}/dockerfile_dependencies${FILE_EXTENTIONS}"
-readonly FILE_NAME_OF_NPM_YARN_DEPENDECIES="${DOC_TOP_DIR}/npm_yarn_dependencies${FILE_EXTENTIONS}"
 readonly FILE_NAME_OF_GO_DEPENDECIES="${DOC_TOP_DIR}/go_dependencies${FILE_EXTENTIONS}"
+readonly FILE_NAME_OF_NPM_YARN_DEPENDECIES="${DOC_TOP_DIR}/npm_yarn_dependencies${FILE_EXTENTIONS}"
 
 # ==============================================================================
 # Helper Functions
@@ -108,14 +103,14 @@ find "${GIT_ROOT_DIR}/" -type f -name "Dockerfile" -exec bash -c 'process_docker
 	tee "${FILE_NAME_OF_DOCKERFILE_DEPENDECIES}"
 
 # --- 2. Scan for Frontend Dependencies (NPM/Yarn) ---
-echo -e "\n[->] Scanning Frontend (NPM/Yarn) dependencies..."
-find "${GIT_ROOT_DIR}/app/frontend" -name "${FRONTEND_PACKAGE_FILE_NAME}" -exec bash -c 'process_frontend_deps "$0"' {} \; 2>&1 | \
-	tee "${FILE_NAME_OF_NPM_YARN_DEPENDECIES}"
+# echo -e "\n[->] Scanning Frontend (NPM/Yarn) dependencies..."
+# find "${GIT_ROOT_DIR}/app/frontend" -name "${FRONTEND_PACKAGE_FILE_NAME}" -exec bash -c 'process_frontend_deps "$0"' {} \; 2>&1 | \
+# 	tee "${FILE_NAME_OF_NPM_YARN_DEPENDECIES}"
 
 # --- 3. Scan for Backend Dependencies (Go Modules) ---
-echo -e "\n[->] Scanning Backend (Go) dependencies..."
-find "${GIT_ROOT_DIR}/app/backend" -name "go.mod" -exec bash -c 'process_backend_deps "$0"' {} \; 2>&1 | \
-	tee "${FILE_NAME_OF_GO_DEPENDECIES}"
+# echo -e "\n[->] Scanning Backend (Go) dependencies..."
+# find "${GIT_ROOT_DIR}/app/backend" -name "go.mod" -exec bash -c 'process_backend_deps "$0"' {} \; 2>&1 | \
+# 	tee "${FILE_NAME_OF_GO_DEPENDECIES}"
 
 ## Export the environment variables
 AIOPS_DOCKER_CLI_VERSION=$(docker -v | sed -E 's/^Docker version ([0-9]+)(\.[0-9]+){1,2}, .+$/\1/g')
@@ -128,8 +123,8 @@ AIOPS_GO_VERSION=${AIOPS_GO_VERSION}
 AIOPS_NODE_VERSION=${AIOPS_NODE_VERSION}"
 
 sed -i '' -E "s/^(AIOPS_DOCKER_CLI_VERSION)=.+$/\1=${AIOPS_DOCKER_CLI_VERSION}/g" "${ENVIRONMENT_FILE}"
-sed -i '' -E "s/^(AIOPS_GO_VERSION)=.+$/\1=${AIOPS_GO_VERSION}/g"  "${ENVIRONMENT_FILE}"
-sed -i '' -E "s/^(AIOPS_NODE_VERSION)=.+$/\1=${AIOPS_NODE_VERSION}/g" "${ENVIRONMENT_FILE}"
+sed -i '' -E "s/^(AIOPS_GO_VERSION)=.*$/\1=${AIOPS_GO_VERSION}/g"  "${ENVIRONMENT_FILE}"
+sed -i '' -E "s/^(AIOPS_NODE_VERSION)=.*$/\1=${AIOPS_NODE_VERSION}/g" "${ENVIRONMENT_FILE}"
 
 echo -e "\nScan complete. Review the output above."
 
