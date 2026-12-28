@@ -25,11 +25,11 @@ if [ -e "${WORKSPACE_DIR}/docs/wiki/.git" ]; then
 fi
 
 log() {
-  printf '[loopdev %s] %s\n' "$(date -u '+%H:%M:%S')" "$*"
+  printf '[loopdev %s] %s\n' "$(date -u '+%Y/%m/%d %H:%M:%S')" "$*"
 }
 
 err() {
-  printf '[loopdev ERROR] %s\n' "$*" >&2
+  printf '[loopdev %s] [ERROR] %s\n' "$(date -u '+%Y/%m/%d %H:%M:%S')" "$*" >&2
 }
 
 usage() {
@@ -216,7 +216,7 @@ prepare_branch() {
 
       # push禁止のブランチ
       local new_branch
-      new_branch="loopdev/$(date -u '+%Y%m%d-%H%M%S')"
+      new_branch="loopdev/$(date -u '+%Y%m%d-%H%M%S')-$(git rev-parse --short HEAD)"
       log "ローカル作業ブランチを作成します: ${new_branch}"
       git checkout -b "${new_branch}"
       git config "branch.${new_branch}.pushRemote" "no_push"
@@ -274,9 +274,9 @@ cmd_abort() {
   orig_branch=$(cat "${STATE_DIR}/orig_branch")
 
   log "[${orig_branch}] 未コミットの変更を破棄し、開始前のブランチへ復旧します..."
-  git reset --hard
-  git clean -fd -e loopdev -e app/frontend/node_modules
-  git checkout "${orig_branch}"
+  log $(git reset --hard)
+  log $(git clean -fd -e loopdev -e app/frontend/node_modules)
+  log $(git checkout "${orig_branch}")
 
   if [ "${HAS_WIKI_SUBMODULE}" = "true" ]; then
     git -C docs/wiki reset --hard >/dev/null 2>&1 || true
@@ -284,7 +284,7 @@ cmd_abort() {
     if [ -f "${STATE_DIR}/orig_wiki_ref" ]; then
       git -C docs/wiki checkout "$(cat "${STATE_DIR}/orig_wiki_ref")" >/dev/null 2>&1 || git submodule update --force docs/wiki
     else
-      git submodule update --force docs/wiki
+      log $(git submodule update --force docs/wiki)
     fi
   fi
 
@@ -466,11 +466,11 @@ EOF
       )
 
       log "Claude Code ([MODE: DOC_SYNC], model=${ACTIVE_MODEL}) を実行します..."
-      timeout "${CLAUDE_TIMEOUT_SEC}" claude -p "${doc_prompt}" \
+      log $(timeout "${CLAUDE_TIMEOUT_SEC}" claude -p "${doc_prompt}" \
         --model "${ACTIVE_MODEL}" \
-        # --allowedTools "Read,Grep,Glob,Edit(README.md),Edit(docs/wiki/**),Write(docs/wiki/**)" \
+        --allowedTools "Read,Grep,Glob,Edit(README.md),Edit(docs/wiki/**),Write(docs/wiki/**)" \
         --disallowedTools "Bash,WebFetch,WebSearch" \
-        > "${STATE_DIR}/claude-doc-sync-${attempt}.log" 2>&1 || true
+        > "${STATE_DIR}/claude-doc-sync-${attempt}.log" 2>&1 || true)
       unload_ollama_model
       sanitize_doc_sync_tree
     fi
@@ -483,22 +483,22 @@ EOF
 
     if [ "${HAS_WIKI_SUBMODULE}" = "true" ] && [ -n "$(git -C docs/wiki status --porcelain)" ]; then
       log "docs/wiki サブモジュールの変更をローカルコミットします..."
-      git -C docs/wiki add -A
-      git -C docs/wiki commit -m "docs(loopdev): ${short_task}"
-      git add docs/wiki
+      log $(git -C docs/wiki add -A)
+      log $(git -C docs/wiki commit -m "docs(loopdev): ${short_task}")
+      log $(git add docs/wiki)
     fi
 
     if [ -n "$(git status --porcelain -- README.md)" ]; then
-      git add README.md
+      log $(git add README.md)
     elif [ "${HAS_WIKI_SUBMODULE}" = "false" ] && [ -d "${WORKSPACE_DIR}/docs/wiki" ] && [ -n "$(git status --porcelain -- docs/wiki)" ]; then
-      git add docs/wiki
+      log $(git add docs/wiki)
     fi
 
     git commit -m "feat(loopdev): ${short_task}"
     git rev-parse HEAD > "${STATE_DIR}/last_good_sha"
     git tag -f "${step_tag}" HEAD >/dev/null
     git tag -f "loopdev-last-good" HEAD >/dev/null
-    rm -f "${STATE_DIR}/last-failure.txt"
+    log $(rm -f "${STATE_DIR}/last-failure.txt")
 
     log "=== LoopDev 完了 ==="
     log "branch:     $(git symbolic-ref --short HEAD)"
