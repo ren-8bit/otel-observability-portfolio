@@ -27,8 +27,10 @@ ENV GOTOOLCHAIN=auto
 RUN npm install -g @anthropic-ai/claude-code \
   && npm cache clean --force
 
-COPY entrypoint.sh /usr/local/bin/aiops-entrypoint.sh
+COPY scripts/entrypoint.sh /usr/local/bin/aiops-entrypoint.sh
 RUN chmod 755 /usr/local/bin/aiops-entrypoint.sh
+COPY scripts/aiops-diagnose.sh /usr/local/bin/aiops-diagnose.sh
+RUN chmod 755 /usr/local/bin/aiops-diagnose.sh
 
 WORKDIR /workspace
 ENTRYPOINT ["/usr/local/bin/aiops-entrypoint.sh"]

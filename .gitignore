@@ -6,3 +6,4 @@ docker-compose.override.yaml
 
 # Data
 observability/grafana/metrics/*/[!?.]*
+loopdev/[!?.]*
