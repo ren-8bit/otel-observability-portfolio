@@ -23,23 +23,16 @@ run_docker_command 'cd /workspace/app/backend && go test ./...'
 echo "Run frontend tests:"
 run_docker_command 'cd /workspace/app/frontend && npm install && npm run build'
 
-echo "Run a sample case:"
+# 1. [正常テスト] サマリーの作成
+echo "[->] Case1: Make a summary with the codes."
 run_docker_command '
   echo "[->] Run claude:"
   claude -p "app/backend/cmd/server/main.go を読み、エントリーポイントの処理を2行で要約してください" \
-    --model "${AIOPS_ACTIVE_MODEL}" \
-    --allowedTools "Read,Grep,Glob" && \
+    --model "${AIOPS_ACTIVE_MODEL}[1m]" --allowedTools "Read" && \
   echo "[->] Run curl to ollama:" &&
   curl -sS ${ANTHROPIC_BASE_URL:-http://ollama:11434}/api/generate \
     -d "{\"model\": \"${AIOPS_ACTIVE_MODEL}\", \"keep_alive\": 0}" &&
   echo -e "\n[->] Completed..."
-'
-
-# 1. [正常テスト] サマリーの作成
-echo "[->] Case1: Make a summary with the codes."
-docker compose exec ai-dev sh -c '
-  claude -p "loopdev/diagnose-latest.txt を読み、現在の稼働状態と異常の有無を3行で報告してください" \
-    --model "${AIOPS_ACTIVE_MODEL}" --allowedTools "Read"
 '
 echo "------"
 

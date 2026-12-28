@@ -21,7 +21,7 @@ services:
       ANTHROPIC_AUTH_TOKEN: "ollama"
       ANTHROPIC_API_KEY: "ollama"
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
-      AIOPS_ACTIVE_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4:e4b}"
+      AIOPS_ACTIVE_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4:e4b[1m]}"
     networks:
       - inet
       - otel_internal_net
