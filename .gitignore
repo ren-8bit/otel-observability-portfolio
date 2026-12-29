@@ -4,6 +4,11 @@ docker-compose.override.yaml
 .DS_Store
 !.gitkeep
 
+# Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
+
 # Data
 observability/grafana/metrics/*/[!?.]*
 loopdev/[!?.]*
+
