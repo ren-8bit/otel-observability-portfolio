@@ -8,20 +8,24 @@ COMPOSE_AIOPS := docker-compose.aiops.yaml
 COMPOSE := docker compose --env-file $(ENV_FILE) -f $(COMPOSE_BASE) -f $(COMPOSE_AIOPS)
 
 AI_CONTAINER := ai-dev
-TRIVY_IMAGE ?= aquasec/trivy:latest
+TRIVY_IMAGE ?= aquasec/trivy:0.77.0
 TTY_FLAG := $(shell [ -t 0 ] && echo -it || echo -i)
-CURDIR := $(git rev-parse --show-toplevel)
+CURDIR := $$(git rev-parse --show-toplevel)
 
+KEEP_COUNT ?= 5
+export KEEP_COUNT
 export TASK
 export REF
 
-.PHONY: help aiops-init aiops-up aiops-stop aiops-down aiops-check aiops-shell \
+.PHONY: help aiops-clean aiops-clean-dry aiops-init aiops-up aiops-stop aiops-down aiops-check aiops-shell \
         diagnose loopdev loopdev-auto loopdev-status loopdev-rollback loopdev-abort sec-scan
 
 help:
 	@echo "Usage: make <target> [VARIABLE=value]"
 	@echo ""
 	@echo "Setup & Lifecycle:"
+	@echo "  make aiops-clean-dry                AIOpsで作成されたディレクトリとブランチを削除する（動作確認用）"
+	@echo "  make aiops-clean                    AIOpsで作成されたディレクトリとブランチを削除する"
 	@echo "  make aiops-init                     サブモジュール取得・.env.aiops生成・実行権限を初期化する"
 	@echo "  make aiops-up                       監視基盤 + Ollama + ai-dev を一括起動する"
 	@echo "  make aiops-stop                     監視基盤を残したまま Ollama と ai-dev のみ停止する"
@@ -39,6 +43,20 @@ help:
 	@echo ""
 	@echo "Security & Documentation Data:"
 	@echo "  make sec-scan                       Trivy診断を実行し中間CSV・Markdown表を docs/vulnerabilities/ へ生成する"
+
+aiops-clean-dry:
+	@if docker ps --format '{{.Names}}' | grep -qx '$(AI_CONTAINER)'; then \
+		$(COMPOSE) exec -e KEEP_COUNT $(AI_CONTAINER) /workspace/scripts/aiops-cleanup.sh --dry-run; \
+	else \
+		KEEP_COUNT=$(KEEP_COUNT) ./scripts/aiops-cleanup.sh --dry-run; \
+	fi
+
+aiops-clean:
+	@if docker ps --format '{{.Names}}' | grep -qx '$(AI_CONTAINER)'; then \
+		$(COMPOSE) exec -e KEEP_COUNT $(AI_CONTAINER) /workspace/scripts/aiops-cleanup.sh; \
+	else \
+		KEEP_COUNT=$(KEEP_COUNT) ./scripts/aiops-cleanup.sh; \
+	fi
 
 aiops-init:
 	git submodule update --init --recursive
@@ -102,10 +120,10 @@ loopdev-abort:
 	$(COMPOSE) exec $(TTY_FLAG) $(AI_CONTAINER) /workspace/scripts/loopdev.sh --abort
 
 sec-scan:
-	@test -f "$(CURDIR)/docs/vulnerabilities" || mkdir -p "$(CURDIR)/docs/vulnerabilities"
+	@mkdir -p $(CURDIR)/docs/vulnerabilities
 	docker run --rm \
-		-v "$(CURDIR):/work:ro" \
-		-v "$(CURDIR)/docs/vulnerabilities:/out" \
+		-v $(CURDIR):/work:ro \
+		-v $(CURDIR)/docs/vulnerabilities:/out \
 		-v trivy_cache:/root/.cache/ \
 		$(TRIVY_IMAGE) fs --scanners vuln,misconfig,secret --format json --output /out/trivy-report.json /work
 	$(COMPOSE) exec $(AI_CONTAINER) jq -r \
@@ -116,6 +134,6 @@ sec-scan:
 		echo "|---|---|---|---|---|---|"; \
 		$(COMPOSE) exec $(AI_CONTAINER) jq -r \
 			'.Results[]? | .Target as $$t | .Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL") | "| \($$t) | \(.PkgName) | \(.InstalledVersion) | \(.FixedVersion // "-") | \(.Severity) | \(.VulnerabilityID) |"' \
-			/workspace/docs/dependency/trivy-report.json; \
-	} > docs/dependency/vulnerabilities.md
+			/workspace/docs/vulnerabilities/trivy-report.json; \
+	} > docs/vulnerabilities/vulnerabilities.md
 	@echo "Generated: docs/vulnerabilities/trivy-report.json, docs/vulnerabilities/vulnerabilities.csv, docs/vulnerabilities/vulnerabilities.md"

@@ -4,7 +4,8 @@ set -euo pipefail
 WORKSPACE_DIR="$(git rev-parse --show-toplevel)"
 cd "${WORKSPACE_DIR}"
 
-STATE_DIR="${WORKSPACE_DIR}/loopdev/$(date '+%Y%m%d%H%M%S')"
+STATE_DATE="$(date '+%Y%m%d%H%M%S')"
+STATE_DIR="${WORKSPACE_DIR}/loopdev/${STATE_DATE}"
 DIAGNOSE_SCRIPT="${WORKSPACE_DIR}/aiops/claude/scripts/aiops-diagnose.sh"
 COMPOSE_FILE="${WORKSPACE_DIR}/docker-compose.yaml"
 
@@ -46,7 +47,7 @@ EOF
 create_link_in_parent_dir(){
   cd "${1}"
   unlink "../${2}" 2>&1 >/dev/null || true
-  ln -s "${2}" "../"
+  ln -s "${STATE_DATE}/${2}" "../"
   cd -
 }
 
@@ -56,6 +57,7 @@ create_link_in_parent_dir(){
 output_fail_log(){
   printf '%s\n' "${1}" > "${STATE_DIR}/failure-${2}.txt"
   cd "${STATE_DIR}"
+  unlink "last-failure.txt"
   ln -s "failure-${2}.txt" "last-failure.txt"
   cd -
   
@@ -210,8 +212,10 @@ reset_to_ref() {
     fi
   fi
 
-  git rev-parse HEAD > "${STATE_DIR}/last_good_sha"
-  create_link_in_parent_dir "${STATE_DIR}" "last_good_sha"
+  local target_dir="$(find loopdev -type f -name last_good_sha -exec ls -lt {} + | sort -nr | head -n 1 | sed -E "s/ +/ /g" | cut -d' ' -f9)"
+  if [ -n "${target_dir}" ]; then
+    create_link_in_parent_dir "${target_dir%last_good_sha}" "last_good_sha"
+  fi
 
   if [ "${rebuild_containers}" = "true" ]; then
     rebuild_app_containers "backend frontend"
@@ -257,7 +261,6 @@ prepare_branch() {
 }
 
 cmd_status() {
-  ensure_local_exclude
   printf '=== LOOPDEV STATUS ===\n'
   printf 'current_branch: %s\n' "$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD)"
   printf 'orig_branch:    %s\n' "$(cat "${STATE_DIR}/orig_branch" 2>/dev/null || printf 'none')"
@@ -271,11 +274,10 @@ cmd_status() {
 }
 
 cmd_rollback() {
-  ensure_local_exclude
   local target="${1:-}"
   if [ -z "${target}" ]; then
-    if [ -f "${STATE_DIR}/../last_good_sha" ]; then
-      target=$(cat "${STATE_DIR}/../last_good_sha")
+    if [ -f "${STATE_DIR%${STATE_DATE}}/last_good_sha" ]; then
+      target=$(cat "${STATE_DIR%${STATE_DATE}}/last_good_sha")
     elif git rev-parse -q --verify "refs/tags/loopdev-last-good" >/dev/null; then
       target="loopdev-last-good"
     else
@@ -288,13 +290,12 @@ cmd_rollback() {
 }
 
 cmd_abort() {
-  ensure_local_exclude
-  if [ ! -f "${STATE_DIR}/../orig_branch" ]; then
+  if [ ! -f "${STATE_DIR%${STATE_DATE}}/orig_branch" ]; then
     err "loopdev/orig_branch が記録されていません。手動でブランチを切り替えてください。"
     exit 1
   fi
   local orig_branch
-  orig_branch=$(cat "${STATE_DIR}/../orig_branch")
+  orig_branch=$(cat "${STATE_DIR%${STATE_DATE}}/orig_branch")
 
   log "[${orig_branch}] 未コミットの変更を破棄し、開始前のブランチへ復旧します..."
   log $(git reset --hard)
@@ -367,7 +368,9 @@ run_loopdev() {
   fi
 
   prepare_branch
-  ln -s "${STATE_DIR}/diagnose-initial.txt" "${STATE_DIR}/diagnose-latest.txt"
+  cd "${STATE_DIR}"
+  ln -s "diagnose-initial.txt" "diagnose-latest.txt"
+  cd -
 
   local last_failure_context=""
   local attempt=1
@@ -451,8 +454,8 @@ $(tail -n 35 "${STATE_DIR}/last-verify.log")"
     warmup_and_wait "${REMEASURE_WAIT_SEC}"
 
     log "再計測 (PROM_WINDOW=${REMEASURE_PROM_WINDOW}) を実行します..."
-    if ! touch "${STATE_DIR}/diagnose-${attempt}.txt" && ln -s "${STATE_DIR}/diagnose-${attempt}.txt" "${STATE_DIR}/diagnose-latest.txt" \
-        && PROM_WINDOW="${REMEASURE_PROM_WINDOW}" "${DIAGNOSE_SCRIPT}" --strict --output "${STATE_DIR}/diagnose-${attempt}.txt" >/dev/null; then
+    if ! $(touch "${STATE_DIR}/diagnose-${attempt}.txt" && ln -sf "diagnose-${attempt}.txt" "${STATE_DIR}/diagnose-latest.txt" \
+          && PROM_WINDOW="${REMEASURE_PROM_WINDOW}" "${DIAGNOSE_SCRIPT}" --strict --output "${STATE_DIR}/diagnose-${attempt}.txt" >/dev/null); then
       local after_reasons
       after_reasons=$(grep '^DEGRADED_REASONS=' "${STATE_DIR}/diagnose-latest.txt" | cut -d= -f2- || printf 'unknown')
       last_failure_context=$(cat << EOF
@@ -499,7 +502,7 @@ EOF
       sanitize_doc_sync_tree
     fi
 
-    # 5. サブモジュールと親リポジトリのローカルコミット（push は実行しない）
+    # 5. サブモジュールと親リポジトリのローカルコミット
     local step_ts step_tag short_task
     step_ts=$(date -u '+%Y%m%d-%H%M%S')
     step_tag="loopdev-step-${step_ts}-${attempt}"
@@ -523,7 +526,7 @@ EOF
     create_link_in_parent_dir "${STATE_DIR}" "last_good_sha"
     git tag -f "${step_tag}" HEAD >/dev/null
     git tag -f "loopdev-last-good" HEAD >/dev/null
-    log $(unlink "${STATE_DIR}/last-failure.txt")
+    test -f "${STATE_DIR}/last-failure.txt" && unlink "${STATE_DIR}/last-failure.txt"
 
     log "=== LoopDev 完了 ==="
     log "branch:     $(git symbolic-ref --short HEAD)"
