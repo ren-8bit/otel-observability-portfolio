@@ -1,6 +1,7 @@
 # common
 docker-compose.override.yaml
 .env
+.env.aiops
 .DS_Store
 !.gitkeep
 
