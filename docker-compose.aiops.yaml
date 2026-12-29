@@ -17,6 +17,7 @@ services:
     tty: true
     environment:
       <<: *aiops-ctxs
+      TZ: Asia/Tokyo
       ANTHROPIC_BASE_URL: "${ANTHROPIC_BASE_URL:-http://ollama:11434}"
       ANTHROPIC_AUTH_TOKEN: "ollama"
       ANTHROPIC_API_KEY: "ollama"
