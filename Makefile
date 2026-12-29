@@ -7,7 +7,7 @@ COMPOSE_BASE := docker-compose.yaml
 COMPOSE_AIOPS := docker-compose.aiops.yaml
 COMPOSE := docker compose --env-file $(ENV_FILE) -f $(COMPOSE_BASE) -f $(COMPOSE_AIOPS)
 
-AI_CONTAINER := portfolio-ai-dev
+AI_CONTAINER := ai-dev
 TRIVY_IMAGE ?= aquasec/trivy:latest
 TTY_FLAG := $(shell [ -t 0 ] && echo -it || echo -i)
 CURDIR := $(git rev-parse --show-toplevel)
@@ -62,7 +62,7 @@ aiops-down:
 	$(COMPOSE) down ai-dev
 
 aiops-check:
-	docker exec $(AI_CONTAINER) sh -c '\
+	$(COMPOSE) exec $(AI_CONTAINER) sh -c '\
 		echo "--- Tool Versions ---" && \
 		go version && node -v && claude --version && docker compose version && \
 		echo "--- Internal Network Reachability ---" && \
@@ -76,10 +76,10 @@ aiops-check:
 		done'
 
 aiops-shell:
-	docker exec -it $(AI_CONTAINER) /bin/bash
+	$(COMPOSE) exec $(AI_CONTAINER) /bin/bash
 
 diagnose:
-	docker exec $(AI_CONTAINER) /workspace/aiops/claude/scripts/aiops-diagnose.sh \
+	$(COMPOSE) exec $(AI_CONTAINER) /workspace/aiops/claude/scripts/aiops-diagnose.sh \
 		--output /workspace/loopdev/diagnose-latest.txt
 
 loopdev:
@@ -87,19 +87,19 @@ loopdev:
 		echo 'ERROR: TASK が未指定です。例: make loopdev TASK="GET /api/health の仕様を追記する"' >&2; \
 		exit 2; \
 	fi
-	docker exec -e TASK $(TTY_FLAG) $(AI_CONTAINER) sh -c 'exec /workspace/scripts/loopdev.sh "$$TASK"'
+	$(COMPOSE) exec -e TASK $(AI_CONTAINER) sh -c '/workspace/scripts/loopdev.sh "$$TASK"'
 
 loopdev-auto:
-	docker exec $(TTY_FLAG) $(AI_CONTAINER) /workspace/scripts/loopdev.sh --auto
+	$(COMPOSE) exec $(AI_CONTAINER) /workspace/scripts/loopdev.sh --auto
 
 loopdev-status:
-	docker exec $(AI_CONTAINER) /workspace/scripts/loopdev.sh --status
+	$(COMPOSE) exec $(AI_CONTAINER) /workspace/scripts/loopdev.sh --status
 
 loopdev-rollback:
-	docker exec -e REF $(TTY_FLAG) $(AI_CONTAINER) sh -c 'exec /workspace/scripts/loopdev.sh --rollback "$$REF"'
+	$(COMPOSE) exec -e REF $(TTY_FLAG) $(AI_CONTAINER) sh -c 'exec /workspace/scripts/loopdev.sh --rollback "$$REF"'
 
 loopdev-abort:
-	docker exec $(TTY_FLAG) $(AI_CONTAINER) /workspace/scripts/loopdev.sh --abort
+	$(COMPOSE) exec $(TTY_FLAG) $(AI_CONTAINER) /workspace/scripts/loopdev.sh --abort
 
 sec-scan:
 	@test -f "$(CURDIR)/docs/vulnerabilities" || mkdir -p "$(CURDIR)/docs/vulnerabilities"
@@ -108,13 +108,13 @@ sec-scan:
 		-v "$(CURDIR)/docs/vulnerabilities:/out" \
 		-v trivy_cache:/root/.cache/ \
 		$(TRIVY_IMAGE) fs --scanners vuln,misconfig,secret --format json --output /out/trivy-report.json /work
-	docker exec -i $(AI_CONTAINER) jq -r \
+	$(COMPOSE) exec $(AI_CONTAINER) jq -r \
 		'["Target","Package","Installed","Fixed","Severity","CVE"], (.Results[]? | .Target as $$t | .Vulnerabilities[]? | [$$t, .PkgName, .InstalledVersion, (.FixedVersion // "-"), .Severity, .VulnerabilityID]) | @csv' \
 		/workspace/docs/vulnerabilities/trivy-report.json > docs/vulnerabilities/vulnerabilities.csv
 	@{ \
 		echo "| Target | Package | Installed | Fixed | Severity | CVE |"; \
 		echo "|---|---|---|---|---|---|"; \
-		docker exec -i $(AI_CONTAINER) jq -r \
+		$(COMPOSE) exec $(AI_CONTAINER) jq -r \
 			'.Results[]? | .Target as $$t | .Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL") | "| \($$t) | \(.PkgName) | \(.InstalledVersion) | \(.FixedVersion // "-") | \(.Severity) | \(.VulnerabilityID) |"' \
 			/workspace/docs/dependency/trivy-report.json; \
 	} > docs/dependency/vulnerabilities.md
