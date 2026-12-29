@@ -382,7 +382,7 @@ EOF
     if ! timeout "${CLAUDE_TIMEOUT_SEC}" claude -p "${code_prompt}" \
       --model "${ACTIVE_MODEL}" \
       --allowedTools "Read,Grep,Glob,Edit(app/backend/**),Write(app/backend/**),Edit(app/frontend/**),Write(app/frontend/**)" \
-      --disallowedTools "Bash,WebFetch,WebSearch" \
+      --disallowedTools "Bash,WebFetch,WebSearch" --output-format json | jq '{result: .result, usage: .usage}' \
       > "${STATE_DIR}/claude-code-fix-${attempt}.log" 2>&1; then
       log "Claude Code がタイムアウトまたはゼロ以外で終了しました。ログを確認します。"
     fi
@@ -469,7 +469,7 @@ EOF
       log $(timeout "${CLAUDE_TIMEOUT_SEC}" claude -p "${doc_prompt}" \
         --model "${ACTIVE_MODEL}" \
         --allowedTools "Read,Grep,Glob,Edit(README.md),Edit(docs/wiki/**),Write(docs/wiki/**)" \
-        --disallowedTools "Bash,WebFetch,WebSearch" \
+        --disallowedTools "Bash,WebFetch,WebSearch" --output-format json | jq '{result: .result, usage: .usage}' \
         > "${STATE_DIR}/claude-doc-sync-${attempt}.log" 2>&1 || true)
       unload_ollama_model
       sanitize_doc_sync_tree
