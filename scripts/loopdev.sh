@@ -347,7 +347,7 @@ run_loopdev() {
   cp "${STATE_DIR}/diagnose-initial.txt" "${STATE_DIR}/diagnose-latest.txt"
 
   local last_failure_context=""
-  local attempt=0
+  local attempt=1
 
   while [ "${attempt}" -le "${MAX_LOOPS}" ]; do
     log "=== LoopDev Attempt ${attempt} / ${MAX_LOOPS} ==="
