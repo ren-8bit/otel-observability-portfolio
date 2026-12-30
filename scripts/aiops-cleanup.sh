@@ -342,7 +342,7 @@ EOF
     del_flag="-d"
   fi
 
-  # 古い順（末尾から KEEP_BRANCH_COUNT 番目まで逆順）に削除する
+  # 古い順に削除する
   local idx=$((total - 1))
   local deleted_count=0
   local skipped_count=0
@@ -380,8 +380,8 @@ if [ "${CLEAN_DIRS}" = "true" ]; then
 fi
 
 if [ "${CLEAN_BRANCHES}" = "true" ]; then
-  cleanup_repo_branches "${WORKSPACE_DIR}" "parent-repo" "${WORKSPACE_DIR}/.loopdev/orig_branch"
+  cleanup_repo_branches "${WORKSPACE_DIR}" "parent-repo" "${WORKSPACE_DIR}/loopdev/orig_branch"
   if [ "${CLEAN_SUBMODULE_BRANCHES}" = "true" ] && [ -e "${WORKSPACE_DIR}/docs/wiki/.git" ]; then
-    cleanup_repo_branches "${WORKSPACE_DIR}/docs/wiki" "docs/wiki" "${WORKSPACE_DIR}/.loopdev/orig_wiki_ref"
+    cleanup_repo_branches "${WORKSPACE_DIR}/docs/wiki" "docs/wiki" "${WORKSPACE_DIR}/loopdev/orig_wiki_ref"
   fi
 fi
