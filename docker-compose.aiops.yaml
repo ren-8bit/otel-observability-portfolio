@@ -15,22 +15,60 @@ services:
     container_name: portfolio-ai-dev
     working_dir: /workspace
     tty: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       <<: *aiops-ctxs
       TZ: Asia/Tokyo
+      HOME: "/tmp/claude"
       ANTHROPIC_BASE_URL: "${ANTHROPIC_BASE_URL:-http://ollama:11434}"
       ANTHROPIC_AUTH_TOKEN: "ollama"
       ANTHROPIC_API_KEY: "ollama"
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
       AIOPS_ACTIVE_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4:e4b[1m]}"
+      REBUILDER_TOKEN: "${REBUILDER_TOKEN:-change-me-local-rebuilder-token}"
     networks:
       - inet
       - otel_internal_net
       - otel_internal_db
       - otel_internal_maintenance
+    tmpfs:
+      - /tmp
     volumes:
       - ./:/workspace
       - claude_state:/root/.claude
+  
+  rebuilder:
+    build:
+      context: ./aiops/rebuilder
+      args:
+        GO_VERSION: "${GO_VERSION:-1.23}"
+    container_name: portfolio-rebuilder
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Asia/Tokyo
+      HOME: "/tmp"
+      COMPOSE_PROJECT_NAME: "${COMPOSE_PROJECT_NAME:-otel-observability-portfolio}"
+      COMPOSE_FILE_PATH: "/workspace/docker-compose.yaml"
+      REBUILDER_TOKEN: "${REBUILDER_TOKEN:-change-me-local-rebuilder-token}"
+      REBUILDER_TIMEOUT_SEC: "${REBUILDER_TIMEOUT_SEC:-300}"
+    networks:
+      - inet
+      - otel_internal_net
+      - otel_internal_db
+      - otel_internal_maintenance
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./:/workspace:ro
       - /var/run/docker.sock:/var/run/docker.sock
   
   ollama:

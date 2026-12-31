@@ -1,18 +1,24 @@
 #!/bin/sh
 set -eu
 
-CLAUDE_CFG_ROOT_DIR="/root/.claude"
+CLAUDE_CFG_CLAUDE_HOME_DIR="${HOME}/.claude"
 CLAUDE_WORK_ROOT_DIR="/workspace"
 
+# 0. 初期設定
+mkdir -p "${HOME}"
+chown -R $(whoami): "${HOME}"
+mkdir -p "${GOPATH}"
+mkdir -p "${GOCACHE}"
+
 # 1. 非対話実行（claude -p）が初回セットアップ画面で止まらないよう初期設定を生成する
-CLAUDE_GLOBAL_CFG="/root/.claude.json"
+CLAUDE_GLOBAL_CFG="${HOME}/.claude.json"
 if [ ! -f "${CLAUDE_GLOBAL_CFG}" ]; then
   printf '{\n  "hasCompletedOnboarding": true\n}\n' > "${CLAUDE_GLOBAL_CFG}"
 fi
 
-mkdir -p "${CLAUDE_CFG_ROOT_DIR}"
-if [ ! -f "${CLAUDE_CFG_ROOT_DIR}/settings.json" ]; then
-  cat << __EOF__ > "${CLAUDE_CFG_ROOT_DIR}/settings.json"
+mkdir -p "${CLAUDE_CFG_CLAUDE_HOME_DIR}"
+if [ ! -f "${CLAUDE_CFG_CLAUDE_HOME_DIR}/settings.json" ]; then
+  cat << __EOF__ > "${CLAUDE_CFG_CLAUDE_HOME_DIR}/settings.json"
 {
   "env": {
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "${AIOPS_NUM_CTX}"
