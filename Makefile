@@ -18,7 +18,7 @@ export TASK
 export REF
 
 .PHONY: help aiops-clean aiops-clean-dry aiops-init aiops-up aiops-stop aiops-down aiops-check aiops-shell \
-        diagnose loopdev loopdev-auto loopdev-status loopdev-rollback loopdev-abort sec-scan
+        rebuilder-set-token diagnose loopdev loopdev-auto loopdev-status loopdev-rollback loopdev-abort sec-scan 
 
 help:
 	@echo "Usage: make <target> [VARIABLE=value]"
@@ -58,9 +58,11 @@ aiops-clean:
 		KEEP_COUNT=$(KEEP_COUNT) ./scripts/aiops-cleanup.sh; \
 	fi
 
-aiops-init:
-	git submodule update --init --recursive
+env-init:
 	@test -f $(ENV_FILE) || (cp $(ENV_EXAMPLE) $(ENV_FILE) && echo "Created $(ENV_FILE) from $(ENV_EXAMPLE)")
+
+aiops-init: env-init
+	git submodule update --init --recursive
 	chmod 755 aiops/claude/scripts/entrypoint.sh aiops/ollama-init.sh aiops/claude/scripts/aiops-diagnose.sh scripts/loopdev.sh
 	@mkdir -p loopdev
 	@if [ -f .git/info/exclude ]; then \
@@ -69,22 +71,21 @@ aiops-init:
 	fi
 
 aiops-up: aiops-init
-	$(COMPOSE) up -d --build ai-dev
+	$(COMPOSE) up -d --build --force-recreate ai-dev rebuilder
 
-aiops-stop:
-	@test -f $(ENV_FILE) || cp $(ENV_EXAMPLE) $(ENV_FILE)
-	$(COMPOSE) stop ai-dev
+aiops-stop: env-init
+	$(COMPOSE) stop ai-dev rebuilder
 
-aiops-down:
-	@test -f $(ENV_FILE) || cp $(ENV_EXAMPLE) $(ENV_FILE)
-	$(COMPOSE) down ai-dev
+aiops-down: aiops-init
+	$(COMPOSE) down ai-dev rebuilder
 
 aiops-check:
 	$(COMPOSE) exec $(AI_CONTAINER) sh -c '\
-		echo "--- Tool Versions ---" && \
-		go version && node -v && claude --version && docker compose version && \
-		echo "--- Internal Network Reachability ---" && \
+		echo "--- Tool Versions ---"; \
+		go version; node -v && claude --version; \
+		echo "--- Internal Network Reachability ---"; \
 		for url in \
+			http://rebuilder:8090/health \
 			http://prometheus:9090/-/ready \
 			http://loki:3100/ready \
 			http://tempo:3200/ready \
@@ -93,8 +94,11 @@ aiops-check:
 			printf "%-40s status=%s\n" "$$url" "$$code"; \
 		done'
 
-aiops-shell:
+aiops-shell: aiops-init
 	$(COMPOSE) exec $(AI_CONTAINER) /bin/bash
+
+rebuilder-set-token: aiops-init
+	sed -i '' -E "s/^(REBUILDER_TOKEN)=.*$$/\1=$$(openssl rand -hex 24)/g" $(ENV_FILE)
 
 diagnose:
 	$(COMPOSE) exec $(AI_CONTAINER) /workspace/aiops/claude/scripts/aiops-diagnose.sh \

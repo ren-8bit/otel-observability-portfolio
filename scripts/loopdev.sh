@@ -7,7 +7,9 @@ cd "${WORKSPACE_DIR}"
 STATE_DATE="$(date '+%Y%m%d%H%M%S')"
 STATE_DIR="${WORKSPACE_DIR}/loopdev/${STATE_DATE}"
 DIAGNOSE_SCRIPT="${WORKSPACE_DIR}/aiops/claude/scripts/aiops-diagnose.sh"
-COMPOSE_FILE="${WORKSPACE_DIR}/docker-compose.yaml"
+REBUILDER_URL="${REBUILDER_URL:-http://rebuilder:8090}"
+REBUILDER_TOKEN="${REBUILDER_TOKEN:-}"
+REBUILDER_TIMEOUT_SEC="${REBUILDER_TIMEOUT_SEC:-320}"
 
 # ループとタイムアウトの設定
 MAX_LOOPS="${MAX_LOOPS:-3}"
@@ -46,8 +48,7 @@ EOF
 
 create_link_in_parent_dir(){
   cd "${1}"
-  unlink "../${2}" 2>&1 >/dev/null || true
-  ln -s "${STATE_DATE}/${2}" "../"
+  ln -sf "${STATE_DATE}/${2}" "../"
   cd -
 }
 
@@ -57,8 +58,7 @@ create_link_in_parent_dir(){
 output_fail_log(){
   printf '%s\n' "${1}" > "${STATE_DIR}/failure-${2}.txt"
   cd "${STATE_DIR}"
-  unlink "last-failure.txt"
-  ln -s "failure-${2}.txt" "last-failure.txt"
+  ln -sf "failure-${2}.txt" "last-failure.txt"
   cd -
   
   return 0
@@ -74,7 +74,7 @@ ensure_local_exclude() {
 
 require_commands() {
   local cmd
-  for cmd in git claude go npm docker jq curl timeout; do
+  for cmd in git claude go npm jq curl timeout; do
     if ! command -v "${cmd}" >/dev/null 2>&1; then
       err "必要なコマンドが見つかりません: ${cmd} (portfolio-ai-dev コンテナ内で実行してください)"
       exit 2
@@ -89,6 +89,48 @@ detect_compose_project() {
     detected=$(docker inspect $(docker compose ps | grep envoy | cut -d' ' -f1) --format '{{index .Config.Labels "com.docker.compose.project"}}' 2>/dev/null || true)
   fi
   printf '%s' "${detected:-${COMPOSE_PROJECT_NAME:-otel-observability-portfolio}}"
+}
+
+rebuild_app_containers() {
+  local targets="${1:-backend frontend}"
+  local endpoint=""
+  case "${targets}" in
+    "backend")
+      endpoint="/rebuild/backend"
+      ;;
+    "frontend")
+      endpoint="/rebuild/frontend"
+      ;;
+    "backend frontend"|"frontend backend"|"all")
+      endpoint="/rebuild/all"
+      ;;
+    *)
+      err "許可されていない再ビルド対象です: ${targets}"
+      return 1
+      ;;
+  esac
+
+  if [ -z "${REBUILDER_TOKEN}" ]; then
+    err "REBUILDER_TOKEN が未設定のため rebuilder を呼び出せません。"
+    return 1
+  fi
+
+  log "rebuilder 経由でコンテナを再ビルド・再起動します (endpoint=${endpoint})"
+  local tmp_resp http_code
+  tmp_resp="${STATE_DIR}/last-rebuild.log"
+  http_code=$(curl -sS \
+    --max-time "${REBUILDER_TIMEOUT_SEC}" \
+    -o "${tmp_resp}" \
+    -w '%{http_code}' \
+    -X POST \
+    # -H "X-Rebuilder-Token: ${REBUILDER_TOKEN}" \
+    "${REBUILDER_URL%/}${endpoint}" 2>&1 || printf '000')
+
+  if [ "${http_code}" != "200" ]; then
+    err "rebuilder の呼び出しに失敗しました (HTTP ${http_code})"
+    tail -n 30 "${tmp_resp}" >&2 || true
+    return 1
+  fi
 }
 
 unload_ollama_model() {
@@ -106,14 +148,6 @@ ensure_clean_worktree() {
     git -C docs/wiki status -s >&2
     exit 1
   fi
-}
-
-rebuild_app_containers() {
-  local targets="${1:-backend frontend}"
-  local proj
-  proj=$(detect_compose_project)
-  log "コンテナを再ビルド・再起動します (project=${proj}, targets=${targets})"
-  docker compose --project-name "${proj}" -f "${COMPOSE_FILE}" up -d --build --no-deps ${targets}
 }
 
 warmup_and_wait() {
