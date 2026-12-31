@@ -30,16 +30,20 @@ services:
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
       AIOPS_ACTIVE_MODEL: "${AIOPS_CUSTOM_MODEL:-gemma4:e4b[1m]}"
       REBUILDER_TOKEN: "${REBUILDER_TOKEN:-change-me-local-rebuilder-token}"
+      PREFECT_HOME: "/tmp/claude/.prefect"
+      PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS: "90"
+      PREFECT_SERVER_ANALYTICS_ENABLED: "true"
+      DO_NOT_TRACK: "0"
     networks:
       - inet
       - otel_internal_net
       - otel_internal_db
       - otel_internal_maintenance
-    tmpfs:
-      - /tmp
     volumes:
-      - ./:/workspace
-      - claude_state:/root/.claude
+      - ./:/workspace:rw
+      - aiops_cache_vol:/tmp:rw,nosuid,nodev,noexec,relatime
+      - claude_state:/tmp/.claude:rw
+      - venv_data:/opt:rw
   
   rebuilder:
     build:
@@ -66,7 +70,7 @@ services:
       - otel_internal_db
       - otel_internal_maintenance
     tmpfs:
-      - /tmp
+      - /tmp:rw,nosuid,nodev,noexec,relatime
     volumes:
       - ./:/workspace:ro
       - /var/run/docker.sock:/var/run/docker.sock
@@ -113,5 +117,10 @@ networks:
     driver: bridge
 
 volumes:
+  aiops_cache_vol:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
   claude_state:
   ollama_data:
+  venv_data:

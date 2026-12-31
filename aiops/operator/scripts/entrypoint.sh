@@ -6,11 +6,12 @@ CLAUDE_WORK_ROOT_DIR="/workspace"
 
 # 0. 初期設定
 mkdir -p "${HOME}"
-chown -R $(whoami): "${HOME}"
 mkdir -p "${GOPATH}"
 mkdir -p "${GOCACHE}"
+mkdir -p "${HOME}/.prefect"
+chown -R $(whoami): "${HOME%/claude}/"*
 
-# 1. 非対話実行（claude -p）が初回セットアップ画面で止まらないよう初期設定を生成する
+# 1. 非対話実行が初回セットアップ画面で止まらないよう初期設定を生成する
 CLAUDE_GLOBAL_CFG="${HOME}/.claude.json"
 if [ ! -f "${CLAUDE_GLOBAL_CFG}" ]; then
   printf '{\n  "hasCompletedOnboarding": true\n}\n' > "${CLAUDE_GLOBAL_CFG}"
