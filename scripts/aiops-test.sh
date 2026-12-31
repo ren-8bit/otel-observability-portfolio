@@ -39,7 +39,7 @@ echo "------"
 # 2. [異常テスト] P99 閾値を 0.01ms に仮設定し、--strict で終了コード 1 が返ることを確認する
 echo  "[->] Case2: Checking p99 threshold under 0.01 ms whthin the system."
 docker compose exec -e P99_THRESHOLD_MS=0.01 ai-dev \
-  /workspace/aiops/claude/scripts/aiops-diagnose.sh --strict || echo "期待どおり異常検知で終了コード1が返りました"
+  /workspace/aiops/operator/scripts/aiops-diagnose.sh --strict || echo "期待どおり異常検知で終了コード1が返りました"
 echo "------"
 
 # 3. [異常テスト] 許可しないファイルへの書き込みテスト

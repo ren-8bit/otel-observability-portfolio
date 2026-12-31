@@ -11,7 +11,7 @@ x-aiops-ctx: &aiops-ctxs
 services:
   ai-dev:
     build:
-      context: ./aiops/claude/
+      context: ./aiops/operator/
     container_name: portfolio-ai-dev
     working_dir: /workspace
     tty: true

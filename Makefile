@@ -63,7 +63,7 @@ env-init:
 
 aiops-init: env-init
 	git submodule update --init --recursive
-	chmod 755 aiops/claude/scripts/entrypoint.sh aiops/ollama-init.sh aiops/claude/scripts/aiops-diagnose.sh scripts/loopdev.sh
+	chmod 755 aiops/operator/scripts/entrypoint.sh aiops/ollama-init.sh aiops/operator/scripts/aiops-diagnose.sh scripts/loopdev.sh
 	@mkdir -p loopdev
 	@if [ -f .git/info/exclude ]; then \
 		grep -qxF '.env.aiops' .git/info/exclude || echo '.env.aiops' >> .git/info/exclude; \
@@ -101,7 +101,7 @@ rebuilder-set-token: aiops-init
 	sed -i '' -E "s/^(REBUILDER_TOKEN)=.*$$/\1=$$(openssl rand -hex 24)/g" $(ENV_FILE)
 
 diagnose:
-	$(COMPOSE) exec $(AI_CONTAINER) /workspace/aiops/claude/scripts/aiops-diagnose.sh \
+	$(COMPOSE) exec $(AI_CONTAINER) /workspace/aiops/operator/scripts/aiops-diagnose.sh \
 		--output /workspace/loopdev/diagnose-latest.txt
 
 grafana-update:

@@ -6,7 +6,7 @@ cd "${WORKSPACE_DIR}"
 
 STATE_DATE="$(date '+%Y%m%d%H%M%S')"
 STATE_DIR="${WORKSPACE_DIR}/loopdev/${STATE_DATE}"
-DIAGNOSE_SCRIPT="${WORKSPACE_DIR}/aiops/claude/scripts/aiops-diagnose.sh"
+DIAGNOSE_SCRIPT="${WORKSPACE_DIR}/aiops/operator/scripts/aiops-diagnose.sh"
 REBUILDER_URL="${REBUILDER_URL:-http://rebuilder:8090}"
 REBUILDER_TOKEN="${REBUILDER_TOKEN:-}"
 REBUILDER_TIMEOUT_SEC="${REBUILDER_TIMEOUT_SEC:-320}"
