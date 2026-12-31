@@ -18,7 +18,7 @@ export TASK
 export REF
 
 .PHONY: help aiops-clean aiops-clean-dry aiops-init aiops-up aiops-stop aiops-down aiops-check aiops-shell \
-        rebuilder-set-token diagnose loopdev loopdev-auto loopdev-status loopdev-rollback loopdev-abort sec-scan 
+        rebuilder-set-token diagnose grafana-update loopdev loopdev-auto loopdev-status loopdev-rollback loopdev-abort sec-scan 
 
 help:
 	@echo "Usage: make <target> [VARIABLE=value]"
@@ -103,6 +103,9 @@ rebuilder-set-token: aiops-init
 diagnose:
 	$(COMPOSE) exec $(AI_CONTAINER) /workspace/aiops/claude/scripts/aiops-diagnose.sh \
 		--output /workspace/loopdev/diagnose-latest.txt
+
+grafana-update:
+	scripts/update-grafana-dashboard.sh
 
 loopdev:
 	@if [ -z "$$TASK" ]; then \
