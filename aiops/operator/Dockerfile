@@ -65,4 +65,3 @@ USER ${AIOPS_RUN_USER_NAME}
 
 WORKDIR /workspace
 ENTRYPOINT ["/usr/local/bin/aiops-entrypoint.sh"]
-CMD ["sleep", "infinity"]

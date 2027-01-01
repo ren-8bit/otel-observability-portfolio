@@ -24,7 +24,7 @@ export IS_VERBOSE_TEST
 
 .PHONY: help aiops-clean aiops-clean-dry aiops-init aiops-up aiops-stop aiops-down aiops-check aiops-shell \
         rebuilder-set-token diagnose grafana-update loopdev loopdev-auto loopdev-status loopdev-rollback loopdev-abort sec-scan \
-				prefect-ui-up prefect-ui-down prefect-ui-logs
+				prefect-ui-up prefect-ui-down prefect-ui-logs prefect-runner-logs
 
 help:
 	@echo "Usage: make <target> [VARIABLE=value]"
@@ -166,12 +166,14 @@ aiops-test-method:
 	$(COMPOSE) exec $(AI_CONTAINER) pytest -ra $(AIOPS_TESTS_DIR)/$$TEST_UNIT_NAME;
 
 prefect-ui-up:
-	docker compose --env-file .env.aiops -f docker-compose.yaml -f docker-compose.aiops.yaml up -d --build prefect-server
+	$(COMPOSE) up -d --build prefect-server
 	@echo "Prefect UI: http://127.0.0.1:$${PREFECT_UI_PORT:-4200}"
 
 prefect-ui-down:
-	docker compose --env-file .env.aiops -f docker-compose.yaml -f docker-compose.aiops.yaml stop prefect-server
+	$(COMPOSE) stop prefect-server
 
 prefect-ui-logs:
-	docker compose --env-file .env.aiops -f docker-compose.yaml -f docker-compose.aiops.yaml logs -f prefect-server
+	$(COMPOSE) logs -f prefect-server
 
+prefect-runner-logs:
+	$(COMPOSE) logs -f ai-dev

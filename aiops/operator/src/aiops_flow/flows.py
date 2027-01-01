@@ -19,6 +19,7 @@ from aiops_flow.claude_runner import (
     run_unit_verification,
 )
 from aiops_flow.config import AiopsSettings
+from aiops_flow.cleanup import CleanupSummary, run_cleanup
 from aiops_flow.diagnose import run_diagnose
 from aiops_flow.git_ops import (
     ChangedTargets,
@@ -484,3 +485,55 @@ def abort_flow(
     orig_branch = abort_to_orig_branch(cfg)
     trigger_rebuild(cfg, ["backend", "frontend"])
     return orig_branch
+
+
+@flow(name="aiops-diagnose", log_prints=False)
+def diagnose_flow(
+    skip_direct: bool = False,
+    prom_window: str | None = None,
+    settings: AiopsSettings | None = None,
+) -> DiagnoseReport:
+    cfg = settings or AiopsSettings.from_env()
+    effective = (
+        cfg.model_copy(update={"prom_window": prom_window})
+        if prom_window
+        else cfg
+    )
+    out_path = effective.state_dir / "diagnose-latest.txt"
+    report = diagnose_task(effective, output_path=out_path)
+    _publish_markdown_artifact(
+        key="aiops-diagnose-summary",
+        markdown=(
+            f"## Diagnose Summary (`{report.status}`)\n\n"
+            f"```text\n{report.to_summary_text()}\n```"
+        ),
+        description=f"Observability diagnose at {report.timestamp_utc}",
+    )
+    return report
+
+
+@flow(name="aiops-cleanup", log_prints=False)
+def cleanup_flow(
+    keep_count: int = 5,
+    dry_run: bool = True,
+    clean_dirs: bool = True,
+    clean_branches: bool = True,
+    settings: AiopsSettings | None = None,
+) -> CleanupSummary:
+    cfg = settings or AiopsSettings.from_env()
+    summary = run_cleanup(
+        cfg,
+        keep_override=keep_count,
+        dry_run=dry_run,
+        clean_dirs=clean_dirs,
+        clean_branches=clean_branches,
+    )
+    _publish_markdown_artifact(
+        key="aiops-cleanup-summary",
+        markdown=(
+            f"## Cleanup Summary (`dry_run={dry_run}`, `keep={keep_count}`)\n\n"
+            f"```text\n{summary.to_report_text()}\n```"
+        ),
+        description="Cleanup execution summary",
+    )
+    return summary

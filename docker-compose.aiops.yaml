@@ -35,6 +35,10 @@ services:
       PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS: "90"
       PREFECT_SERVER_ANALYTICS_ENABLED: "true"
       DO_NOT_TRACK: "0"
+      PREFECT_API_URL: "${PREFECT_API_URL:-http://prefect-server:4200/api}"
+      AIOPS_SERVE_ENABLED: "${AIOPS_SERVE_ENABLED:-true}"
+      AIOPS_SERVE_LIMIT: "${AIOPS_SERVE_LIMIT:-1}"
+      PYTHONUNBUFFERED: "1"
     networks:
       - inet
       - otel_internal_net

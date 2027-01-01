@@ -95,4 +95,13 @@ if ! git config --global user.email >/dev/null 2>&1; then
   git config --global user.email "${GIT_AUTHOR_EMAIL:-loopdev@localhost}"
 fi
 
-exec "$@"
+if [ "$#" -gt 0 ]; then
+  exec "$@"
+fi
+
+if [ "${AIOPS_SERVE_ENABLED:-true}" = "true" ] && [ -n "${PREFECT_API_URL:-}" ]; then
+  echo "[entrypoint] Starting Prefect deployment runner (PREFECT_API_URL=${PREFECT_API_URL})..."
+  exec aiops serve --limit "${AIOPS_SERVE_LIMIT:-1}"
+fi
+
+exec sleep infinity

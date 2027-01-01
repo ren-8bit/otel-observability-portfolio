@@ -7,6 +7,7 @@ import sys
 
 from aiops_flow.config import AiopsSettings
 from aiops_flow.cleanup import run_cleanup
+from aiops_flow.deployments import serve_deployments
 from aiops_flow.diagnose import run_diagnose
 from aiops_flow.flows import (
     abort_flow,
@@ -61,11 +62,21 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--auto", action="store_true", help="監視異常検知時のみ自動修復を実行する")
 
     sub.add_parser("status", help="現在の作業ブランチ・チェックポイント・診断状態を表示する")
+    sub.add_parser("abort", help="開始前の元ブランチへ戻しコンテナを復旧する")
 
     p_rb = sub.add_parser("rollback", help="指定チェックポイントへ切り戻しコンテナを復旧する")
     p_rb.add_argument("ref", nargs="?", default=None, help="切り戻し先のタグまたは SHA")
 
-    sub.add_parser("abort", help="開始前の元ブランチへ戻しコンテナを復旧する")
+    p_serve = sub.add_parser(
+        "serve",
+        help="Prefect UI からの手動・定期実行向けに Deployment を登録して待機する",
+    )
+    p_serve.add_argument(
+        "--limit",
+        type=int,
+        default=1,
+        help="同時実行フロー数の上限（Git 競合防止のため既定値 1）",
+    )
 
     return parser
 
@@ -223,7 +234,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "check":
         return _run_check(settings=settings, skip_network=args.skip_network)
-
     if args.command == "diagnose":
         return _run_diagnose(
             settings=settings,
@@ -232,14 +242,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             window=args.window,
             output=args.output,
         )
-
     if args.command == "sec-report":
         return _run_sec_report(
             input_path=args.input,
             csv_path=args.csv,
             markdown_path=args.markdown,
         )
-    
     if args.command == "cleanup":
         return _run_cleanup(
             settings=settings,
@@ -250,18 +258,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             dirs_only=args.dirs_only,
             branches_only=args.branches_only,
         )
-
     if args.command == "loopdev":
         return _run_loopdev(settings=settings, task=args.task, auto=args.auto)
-
     if args.command == "status":
         return _run_status(settings=settings)
-
     if args.command == "rollback":
         return _run_rollback(settings=settings, ref=args.ref)
-
     if args.command == "abort":
         return _run_abort(settings=settings)
+    if args.command == "serve":
+        serve_deployments(limit=args.limit, pause_on_shutdown=True)
+        return 0
     
     return 2
 
