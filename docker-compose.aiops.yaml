@@ -80,9 +80,6 @@ services:
     volumes:
       - ./:/workspace:ro
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      prefect-server:
-        condition: service_healthy
 
   prefect-server:
     image: portfolio-aiops-operator:local
