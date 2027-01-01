@@ -77,6 +77,8 @@ class AiopsSettings(BaseModel):
     clean_submodule_branches: bool = True
     force_branch_delete: bool = True
 
+    prefect_api_url: str = "http://prefect-server:4200/api"
+
     @property
     def effective_log_dir(self) -> Path:
         return self.run_log_dir or self.state_dir
@@ -169,4 +171,5 @@ class AiopsSettings(BaseModel):
                 env.get("CLEAN_SUBMODULE_BRANCHES"), default=True
             ),
             force_branch_delete=_parse_bool(env.get("FORCE_BRANCH_DELETE"), default=True),
+            prefect_api_url=env.get("PREFECT_API_URL") or "http://prefect-server:4200/api",
         )

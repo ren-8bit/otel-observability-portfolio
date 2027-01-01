@@ -44,6 +44,8 @@ RUN npm install -g @anthropic-ai/claude-code \
 RUN uv python install 3.12
 RUN chown -R ${AIOPS_RUN_USER_NAME}: /opt
 
+RUN mkdir -p /home/claude/.prefect && chown -R claude:claude /home/claude/.prefect
+
 USER ${AIOPS_RUN_USER_NAME}
 ENV HOME=/tmp/${AIOPS_RUN_USER_NAME}
 

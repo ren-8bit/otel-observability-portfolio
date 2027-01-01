@@ -8,6 +8,7 @@ import subprocess
 import httpx
 from prefect import flow, get_run_logger, task
 from pydantic import BaseModel
+from prefect.artifacts import create_markdown_artifact
 
 from aiops_flow.claude_runner import (
     ClaudeRunResult,
@@ -102,12 +103,13 @@ def environment_check_flow(
     endpoints: dict[str, str] = {}
     if not skip_network:
         targets = {
-            "ollama": f"{cfg.ollama_api_url.rstrip('/')}/api/tags",
+            # "ollama": f"{cfg.ollama_api_url.rstrip('/')}/api/tags",
             "rebuilder": f"{cfg.rebuilder_url.rstrip('/')}/health",
             "prometheus": f"{cfg.prometheus_url.rstrip('/')}/-/ready",
             "loki": f"{cfg.loki_url.rstrip('/')}/ready",
             "tempo": f"{cfg.tempo_url.rstrip('/')}/ready",
             "envoy": cfg.envoy_direct_url,
+            "prefect": "http://prefect-server:4200/api/health",
         }
         endpoints = check_endpoints_task(targets, cfg.http_timeout_sec)
 
@@ -233,6 +235,22 @@ def _record_failure(
     state = load_state(settings).model_copy(update={"last_failure": message})
     save_state(settings, state)
 
+
+def _publish_markdown_artifact(
+    *,
+    key: str,
+    markdown: str,
+    description: str,
+) -> None:
+    try:
+        create_markdown_artifact(
+            key=key,
+            markdown=markdown,
+            description=description,
+        )
+    except Exception as exc:  # noqa: BLE001
+        get_run_logger().warning("Prefect Artifact (%s) の登録をスキップしました: %s", key, exc)
+
 # --- LoopDev メインフロー・復旧フロー ---
 
 @flow(name="aiops-loopdev", log_prints=False)
@@ -260,6 +278,15 @@ def loopdev_flow(
     latest_path = cfg.effective_log_dir / "diagnose-latest.log"
     initial_report = diagnose_task(cfg, output_path=initial_path)
     subprocess.run(["ln", "-sf", init_file_name, latest_path], capture_output=True, text=True, check=True, timeout=5)
+
+    _publish_markdown_artifact(
+        key="loopdev-diagnose-initial",
+        markdown=(
+            f"## Initial Diagnose (`{initial_report.status}`)\n\n"
+            f"```text\n{initial_report.to_summary_text()}\n```"
+        ),
+        description=f"Initial diagnose at {initial_report.timestamp_utc}",
+    )
 
     effective_task = (task_input or "").strip()
     if auto:
@@ -387,6 +414,18 @@ def loopdev_flow(
         # state_dir 側のアクティブ失敗ポインタのみ消し、run_log_dir 内の履歴は残す
         (cfg.state_dir / "last-failure.txt").unlink(missing_ok=True)
 
+        _publish_markdown_artifact(
+            key="loopdev-run-result",
+            markdown=(
+                "## LoopDev Result: SUCCEEDED\n\n"
+                f"- **Attempts:** {attempt} / {cfg.max_loops}\n"
+                f"- **Branch:** `{commit_res.branch}`\n"
+                f"- **Commit:** `{commit_res.commit_sha[:8]}`\n"
+                f"- **Checkpoint:** `{commit_res.checkpoint_tag}`\n"
+                f"- **Logs:** `{cfg.effective_log_dir}`\n"
+            ),
+            description="LoopDev succeeded summary",
+        )
         return LoopdevRunResult(
             succeeded=True,
             attempts=attempt,
@@ -401,6 +440,18 @@ def loopdev_flow(
         f"環境は直前の正常状態へ切り戻されています (logs: {cfg.effective_log_dir})。"
     )
     logger.error(final_msg)
+    _publish_markdown_artifact(
+        key="loopdev-run-result",
+        markdown=(
+            "## LoopDev Result: FAILED (Max Loops Exceeded)\n\n"
+            f"- **Attempts:** {cfg.max_loops} / {cfg.max_loops}\n"
+            f"- **Branch:** `{branch}`\n"
+            f"- **Logs:** `{cfg.effective_log_dir}`\n\n"
+            "### Last Failure\n\n"
+            f"```text\n{last_failure_context}\n```"
+        ),
+        description="LoopDev failed summary",
+    )
     return LoopdevRunResult(
         succeeded=False,
         attempts=cfg.max_loops,

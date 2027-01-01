@@ -9,6 +9,7 @@ def test_environment_check_flow_with_mocked_endpoints(
     tmp_path: Path,
     mock_external_http: respx.MockRouter,
 ) -> None:
+    mock_external_http.get("http://prefect-server:4200/api/health").mock(return_value=httpx.Response(200))
     mock_external_http.get("http://ollama:11434/api/tags").mock(return_value=httpx.Response(200))
     mock_external_http.get("http://rebuilder:8090/health").mock(return_value=httpx.Response(200))
     mock_external_http.get("http://prometheus:9090/-/ready").mock(return_value=httpx.Response(200))

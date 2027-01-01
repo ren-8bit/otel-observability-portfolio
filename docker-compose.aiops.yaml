@@ -10,6 +10,7 @@ x-aiops-ctx: &aiops-ctxs
 
 services:
   ai-dev:
+    image: portfolio-aiops-operator:local
     build:
       context: ./aiops/operator/
     container_name: portfolio-ai-dev
@@ -64,6 +65,7 @@ services:
       COMPOSE_FILE_PATH: "/workspace/docker-compose.yaml"
       REBUILDER_TOKEN: "${REBUILDER_TOKEN:-change-me-local-rebuilder-token}"
       REBUILDER_TIMEOUT_SEC: "${REBUILDER_TIMEOUT_SEC:-300}"
+      PREFECT_API_URL: "${PREFECT_API_URL:-http://prefect-server:4200/api}"
     networks:
       - inet
       - otel_internal_net
@@ -74,6 +76,44 @@ services:
     volumes:
       - ./:/workspace:ro
       - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+
+  prefect-server:
+    image: portfolio-aiops-operator:local
+    build:
+      context: ./aiops/operator
+    container_name: portfolio-prefect-server
+    mem_limit: 512m
+    entrypoint: []
+    command:
+      - prefect
+      - server
+      - start
+      - --host
+      - 0.0.0.0
+      - --port
+      - "4200"
+    ports:
+      - "127.0.0.1:${PREFECT_UI_PORT:-4200}:4200"
+    environment:
+      TZ: "Asia/Tokyo"
+      PREFECT_HOME: "/home/claude/.prefect"
+      PREFECT_UI_API_URL: "http://127.0.0.1:${PREFECT_UI_PORT:-4200}/api"
+      PREFECT_SERVER_ANALYTICS_ENABLED: "true"
+      DO_NOT_TRACK: "0"
+    volumes:
+      - prefect_server_data:/home/claude/.prefect
+    networks:
+      - inet
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4200/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
   
   ollama:
     <<: *ollama-configration
@@ -123,4 +163,5 @@ volumes:
       device: tmpfs
   claude_state:
   ollama_data:
+  prefect_server_data:
   venv_data:
